@@ -1,6 +1,6 @@
 # Merem Sebelah
 
-Komedi aksi baku tembak di pasar malam • satu narator Indonesia • format vertikal 9:16 • target 62–66 dtk (134 kata)
+Komedi aksi baku tembak di pasar malam • satu narator Indonesia • format vertikal 9:16 • 64,8 dtk (134 kata)
 
 Aturan cerita:
 - Baku tembak sudah berjalan di frame 0, dan tembakan muncul di setiap babak sampai babak 6.
@@ -22,23 +22,23 @@ Aturan cerita:
 
 ## Narasi dan layar per detik
 
-Waktu masih perkiraan. Kunci waktunya setelah `words.json` jadi.
+Waktu sudah dikunci ke `words.json` (rekaman Hary 64,8 dtk). Kata kunci: "tembak" 0,72 · "Dor!" 7,98 · "pecah" 29,84 dan 31,60 · "dor!" 33,82 · "Gelap" 34,62 · "lele" 42,00 · "merem" 46,96 · "keren" 64,12.
 
 | Detik | Narasi | Di layar (latar depan · tengah · belakang) | Tembakan dan efek |
 |---|---|---|---|
-| 0,0–3,2 | Di tengah baku tembak, Raka malah menembaki lampu pasar. | **Depan:** pecahan kaca dan cipratan genangan. **Tengah:** Raka meluncur, pistol ke atas, mata kiri terpejam, koper di tangan kiri. **Belakang:** untaian lampu, kilatan musuh di tiga titik, layangan di langit oranye-ungu. | 3 bohlam pecah tepat di "tembak", "lampu" dan "pasar". |
-| 3,2–6,4 | Soalnya, koper di tangannya diincar lima orang bersenjata. | Koper perak memantulkan kilatan. Kamera mendekat ke koper, lalu mengarah ke lima siluet di balik lapak buah dan mainan. Balon lepas ke udara. | Peluru menyerempet koper. Jeruk pecah dari tumpukan. |
-| 6,4–11,0 | Dor! Panci bakso bolong. Raka meluncur di bawah gerobak. Kerupuk beterbangan. | Panci bakso berlubang, kuah menyembur dan uapnya mengepul. Kamera rendah ikut meluncur di bawah gerobak. Kaleng kerupuk meledak, kerupuk melayang lambat. Kucing melompat. | "Dor!": panci, lalu tiga peluru ke kaleng. Puing ringan dan uap. |
-| 11,0–14,5 | Sari datang ngebut. "Rak! Kalau gelap, kita juga buta!" | Motor Sari menembus deretan baju gantung yang tersibak. Ban belakang menyamping dan menyemburkan cipratan air. Sari menunjuk lampu sambil terus memutar gas. | Raka menembak satu lampu lagi tanpa menoleh. |
-| 14,5–21,0 | Di seberang, Bos Kacamata menembak sambil berputar. Anak buahnya kompak, semua berkacamata hitam. Pedagang malah tepuk tangan. | Bos berputar 360° dengan jas berkibar dan lensa berkilau. Kamera mengitari. Empat anak buah berpose dan menembak bergantian seperti koreografi. Pedagang sate, pedagang durian dan ibu mainan bertepuk tangan dari balik lapak. Ada teks diegetik di spanduk: **"DISKON 50%"** dengan bekas tembakan. | Rentetan tembakan kompak dan kilatan berirama. Spanduk sobek. |
-| 21,0–28,5 | Raka lompat ke boncengan. Lampu sate, pecah. Lampu durian, pecah. Lampu terakhir... dor! | Raka melompati gerobak dan mendarat di boncengan. Motor melaju di lorong. Raka berbalik menembak. Asap sate tak lagi bercahaya. Durian menggelinding. Kamera naik ke tiang lampu terakhir, lalu jeda sebelum "dor!". | Satu lampu pecah di tiap kata "pecah". Lampu terakhir pecah dengan bunga api besar. |
-| 28,5–30,0 | Gelap total. | Layar nyaris hitam. Yang terlihat hanya bintang, siluet atap kampung, dan kilau air di aspal. | Sunyi sejenak. Musik turun. |
-| 30,0–37,5 | Anak buah Bos menembak ke segala arah. Toren air bolong. Mereka saling tabrak dan nyebur ke kolam lele. | Kilatan acak menerangi wajah bingung sesaat. Toren air di menara bocor dan airnya mengucur. Anak buah berlari dan saling bertabrakan, lalu satu per satu jatuh ke kolam bertuliskan **"PANCING LELE 10RB"**. Lele melompat. | Tembakan acak, 6–8 kilatan, plus percikan dan cipratan besar. |
-| 37,5–40,5 | Tunggu. Kok Raka bisa lihat? | Raka, dalam gelap, menghindari satu peluru dengan santai, lalu menunjuk ke arah kolam. | Satu tembakan nyasar mengenai tiang. |
-| 40,5–43,0 | Dari awal, mata kirinya merem. | Kilas balik tiga gambar cepat dengan bingkai miring: luncuran di frame 0, di bawah gerobak, dan di boncengan. Setiap gambar diberi lingkaran kuning di mata kiri. | Gema tembakan lama, diredam. |
-| 43,0–56,0 | Mata butuh waktu buat terbiasa gelap. Kayak masuk bioskop telat: menit pertama, semua hitam. Mata yang merem sudah siap. Kacamata hitam? Malah bikin makin buta. | Sisipan bioskop: orang meraba-raba kursi dan menginjak popcorn. Lalu belahan layar: mata terbuka gelap dan mata terpejam yang sudah siap. Kacamata hitam turun menutup mata Bos, lalu redup jadi hitam. | Efek suara bioskop, lalu kembali ke tembakan sisa di pasar. |
-| 56,0–60,0 | Raka melek, lalu memungut kacamata Bos dari kolam. | Raka berjongkok di tepi kolam dan mengambil kacamata emas di antara lele yang melompat. Bos yang basah meraba-raba air. | Tembakan terakhir Bos: "klik", peluru habis. |
-| 60,0–64,0 | "Nah. Sekarang baru keren." | Raka memakai kacamata itu dan naik ke motor. Kamera mundur memperlihatkan seluruh pasar gelap, toren yang masih mengucur, lima musuh basah, dan Sari menggeleng. | Lampu darurat merah dan biru mulai berkedip di ujung lorong. |
+| 0,0–3,7 | Di tengah baku tembak, Raka malah menembaki lampu pasar. | **Depan:** pecahan kaca dan cipratan genangan. **Tengah:** Raka meluncur, pistol ke atas, mata kiri terpejam, koper di tangan kiri. **Belakang:** untaian lampu, kilatan musuh di tiga titik, layangan di langit oranye-ungu. | 3 bohlam pecah tepat di "tembak", "lampu" dan "pasar". |
+| 3,9–7,7 | Soalnya, koper di tangannya diincar lima orang bersenjata. | Koper perak memantulkan kilatan. Kamera mendekat ke koper, lalu mengarah ke lima siluet di balik lapak buah dan mainan. Balon lepas ke udara. | Peluru menyerempet koper. Jeruk pecah dari tumpukan. |
+| 7,8–14,1 | Dor! Panci bakso bolong. Raka meluncur di bawah gerobak. Kerupuk beterbangan. | Panci bakso berlubang, kuah menyembur dan uapnya mengepul. Kamera rendah ikut meluncur di bawah gerobak. Kaleng kerupuk meledak, kerupuk melayang lambat. Kucing melompat. | "Dor!": panci, lalu tiga peluru ke kaleng. Puing ringan dan uap. |
+| 14,4–18,2 | Sari datang ngebut. "Rak! Kalau gelap, kita juga buta!" | Motor Sari menembus deretan baju gantung yang tersibak. Ban belakang menyamping dan menyemburkan cipratan air. Sari menunjuk lampu sambil terus memutar gas. | Raka menembak satu lampu lagi tanpa menoleh. |
+| 18,6–26,9 | Di seberang, Bos Kacamata menembak sambil berputar. Anak buahnya kompak, semua berkacamata hitam. Pedagang malah tepuk tangan. | Bos berputar 360° dengan jas berkibar dan lensa berkilau. Kamera mengitari. Empat anak buah berpose dan menembak bergantian seperti koreografi. Pedagang sate, pedagang durian dan ibu mainan bertepuk tangan dari balik lapak. Ada teks diegetik di spanduk: **"DISKON 50%"** dengan bekas tembakan. | Rentetan tembakan kompak dan kilatan berirama. Spanduk sobek. |
+| 27,1–34,2 | Raka lompat ke boncengan. Lampu sate, pecah. Lampu durian, pecah. Lampu terakhir... dor! | Raka melompati gerobak dan mendarat di boncengan. Motor melaju di lorong. Raka berbalik menembak. Asap sate tak lagi bercahaya. Durian menggelinding. Kamera naik ke tiang lampu terakhir, lalu jeda sebelum "dor!". | Satu lampu pecah di tiap kata "pecah". Lampu terakhir pecah dengan bunga api besar. |
+| 34,6–35,7 | Gelap total. | Layar nyaris hitam. Yang terlihat hanya bintang, siluet atap kampung, dan kilau air di aspal. | Sunyi sejenak. Musik turun. |
+| 36,0–42,3 | Anak buah Bos menembak ke segala arah. Toren air bolong. Mereka saling tabrak dan nyebur ke kolam lele. | Kilatan acak menerangi wajah bingung sesaat. Toren air di menara bocor dan airnya mengucur. Anak buah berlari dan saling bertabrakan, lalu satu per satu jatuh ke kolam bertuliskan **"PANCING LELE 10RB"**. Lele melompat. | Tembakan acak, 6–8 kilatan, plus percikan dan cipratan besar. |
+| 42,6–44,8 | Tunggu. Kok Raka bisa lihat? | Raka, dalam gelap, menghindari satu peluru dengan santai, lalu menunjuk ke arah kolam. | Satu tembakan nyasar mengenai tiang. |
+| 45,0–47,4 | Dari awal, mata kirinya merem. | Kilas balik tiga gambar cepat dengan bingkai miring: luncuran di frame 0, di bawah gerobak, dan di boncengan. Setiap gambar diberi lingkaran kuning di mata kiri. | Gema tembakan lama, diredam. |
+| 47,8–58,6 | Mata butuh waktu buat terbiasa gelap. Kayak masuk bioskop telat: menit pertama, semua hitam. Mata yang merem sudah siap. Kacamata hitam? Malah bikin makin buta. | Sisipan bioskop: orang meraba-raba kursi dan menginjak popcorn. Lalu belahan layar: mata terbuka gelap dan mata terpejam yang sudah siap. Kacamata hitam turun menutup mata Bos, lalu redup jadi hitam. | Efek suara bioskop, lalu kembali ke tembakan sisa di pasar. |
+| 58,7–62,1 | Raka melek, lalu memungut kacamata Bos dari kolam. | Raka berjongkok di tepi kolam dan mengambil kacamata emas di antara lele yang melompat. Bos yang basah meraba-raba air. | Tembakan terakhir Bos: "klik", peluru habis. |
+| 62,2–64,8 | "Nah. Sekarang baru keren." | Raka memakai kacamata itu dan naik ke motor. Kamera mundur memperlihatkan seluruh pasar gelap, toren yang masih mengucur, lima musuh basah, dan Sari menggeleng. | Lampu darurat merah dan biru mulai berkedip di ujung lorong. |
 
 Tembakan di layar: kira-kira 35–45 kilatan sepanjang film, dan tidak ada lebih dari 3 detik tanpa tembakan di babak 1–6.
 
