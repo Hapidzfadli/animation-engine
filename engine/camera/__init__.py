@@ -18,9 +18,12 @@ class Shot:
     fast: tuple = ()
     rush: tuple = ()
     rim: float = 1.0
+    caption_y: float = 0.685
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):
+        if not 0.1 <= self.caption_y <= 0.9:
+            raise ValueError(f"{self.name}: caption center must be between 0.1 and 0.9")
         if self.light not in SUNS or self.shadow[1] <= 0 or self.sd <= 0:
             raise ValueError(f"{self.name}: invalid light, shadow size or smoothing")
         rows = []

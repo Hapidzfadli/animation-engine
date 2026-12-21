@@ -7,17 +7,84 @@ from unittest.mock import patch
 
 import numpy as np
 
-from engine import voice
+from engine import audio, voice
 from engine.animation import walk
 from engine.camera import Shot, metrics
 from engine.characters import pose
 from engine.characters.presets import dew, pip, ren
-from engine.checks import _contacts
-from engine.core import V
+from engine.checks import _contacts, _rim
+from engine.core import Mesh, V
+from engine.export import caption
 from engine.scene import Scene
 
 
 class TestEngine(unittest.TestCase):
+    def test_sequential_rim_samples_in_trimmed_clip(self):
+        keys = [(0, (0, 2, 5), (0, 2, 0), 55), (1, (0, 2, 5), (0, 2, 0), 55)]
+        clip = Scene(1, [Shot("a", 0, keys), Shot("b", .5, keys)], lambda m: None,
+                     lambda m, t: None, cast=(pip,))
+
+        class Capture:
+            index = 0
+
+            def grab(self):
+                self.index += 1
+                return True
+
+            def read(self):
+                result = np.full((16, 9, 3), self.index, np.uint8)
+                self.index += 1
+                return True, result
+
+        class Renderer:
+            scene, h, w = clip, 16, 9
+
+            def draw(self, f, still):
+                return None
+
+            def _mask(self):
+                return np.zeros((16, 9, 3), dtype=np.uint8)
+
+        with patch("engine.checks._pairs", return_value=[[.6, .4]]) as pairs:
+            _rim(Renderer(), clip.frames("b"), Capture())
+            self.assertEqual([call.args[0][0, 0, 0] for call in pairs.call_args_list], [0, 6, 12])
+
+    def test_seated_anchor_replaces_walk_and_foot_contacts(self):
+        seat = V(0.42, 0.76, -0.1)
+        for t in (0, 0.65, 1.4):
+            m = Mesh()
+            m.eye = V(0, 2, 5)
+            head, _ = pose(m, t, dew, V(0, 0, 0), bob=0.2, hip_anchor=seat, draw_limbs=False)
+            np.testing.assert_allclose(head, seat + V(0, 1.49, 0.082))
+            self.assertFalse(m.contacts)
+            self.assertFalse(m.soles)
+
+    def test_cabin_caption_position(self):
+        keys = [(0, (0, 2, 5), (0, 2, 0), 55), (1, (0, 2, 5), (0, 2, 0), 55)]
+        for y in (0.685, 0.825):
+            shot = Shot("inside", 0, keys, caption_y=y)
+            frame = np.zeros((960, 540, 3), dtype=np.uint8)
+            caption(frame, 0.1, [dict(w="bukit?", s=0, e=0.3)], shot.caption_y)
+            rows = np.where(frame.any(axis=(1, 2)))[0]
+            self.assertAlmostEqual((rows[0] + rows[-1]) / 2, 960 * y, delta=2)
+        with self.assertRaises(ValueError):
+            Shot("outside", 0, keys, caption_y=1)
+
+    def test_external_foley_timing_and_destination(self):
+        shot = Shot("cue", 0, [(0, (0, 2, 5), (0, 2, 0), 55), (1, (0, 2, 5), (0, 2, 0), 55)])
+        scene = Scene(1, [shot], lambda m: None, lambda m, t: None, music=0,
+                      audio_start=40.24, samples=((0.5, Path("brake.wav"), 0.25, 1),))
+        hit = np.ones(480, dtype="<f4")
+        silence = np.zeros(48000, dtype="<f4")
+        output = Path("mixed.wav")
+        with patch.object(audio.subprocess, "check_output", side_effect=[hit.tobytes(), silence.tobytes()]), \
+             patch.object(audio, "_meter", return_value=(-14., -5.)), patch.object(audio, "write") as write:
+            audio.mix(scene, Path("voice.mp3"), scene.frames(), output)
+        dest, rate, wave = write.call_args.args
+        self.assertEqual((dest, rate), (output, 48000))
+        self.assertEqual(np.flatnonzero(wave[:, 1]).tolist(), list(range(24000, 24480)))
+        self.assertGreater(wave[24000, 1], wave[24000, 0])
+
     def test_alignment(self):
         alignment = dict(
             characters=list("Hi!  A"),

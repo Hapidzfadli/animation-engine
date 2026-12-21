@@ -16,7 +16,11 @@ float bar(vec2 p,vec2 a,vec2 b){
 vec3 face(vec3 V,vec3 n,float nv){
     vec2 p=Q.xy*vec2(.51,.47);
     vec2 q=vec2(abs(p.x),p.y);
+    #ifdef ACTOR_LIGHTING
+    float mask=0.;
+    #else
     float mask=smoothstep(.27,.31,p.y+.043*p.x);
+    #endif
     vec3 c=mix(palette[slot+1],vec3(.788,.786,.922),mask);
     float alarm=mood==2?1.:0.;
     c=mix(c,palette[slot+6],.46*exp(-sq((q.x-.285)*11.)-sq((q.y+.132)*19.)));
@@ -28,6 +32,9 @@ vec3 face(vec3 V,vec3 n,float nv){
         if(abs(p.y+.044)<.012)c=vec3(.996,.642,.156);
     }
     if(Q.z>.05){
+        #ifdef ACTOR_LIGHTING
+        if(v>=13.)c=accessory(p,c,v);
+        #endif
         if(v>=13.)return beanFace(p,c,v);
         if(v>=3.)return expression(p,c,v);
         vec2 g=q-vec2(.141,-.04);
@@ -161,6 +168,9 @@ void main(){
         if(k==15)col=vec3(.921,.219,.306);
         if(k<=7){
             if(k==4){
+                #ifdef ACTOR_LIGHTING
+                col=portrait(col,n,V,Q,v);
+                #else
                 float key=smoothstep(-.49,.32,sweep+.05);
                 vec3 shadowTint=mix(vec3(.368,.364,.562),vec3(.432,.302,.459),dawn);
                 vec3 keyTint=mix(vec3(1.09,1.016,.93),vec3(1.19,.996,.76),dawn);
@@ -168,6 +178,7 @@ void main(){
                 col*=mix(shadowTint,keyTint,key)*mix(vec3(1.),vec3(.698,.682,.831),band);
                 col+=vec3(.079,.081,.123)*sat(-n.y)*col;
                 col=mix(col,ink,1.-smoothstep(.042,.104,nv+.034*Q.y));
+                #endif
             }else{
                 col*=mix(vec3(.48,.462,.677),vec3(1.16,1.057,.981),smoothstep(-.63,.43,sweep));
                 float stitch=sin(163.*Q.y)*cos(152.*Q.x+44.*Q.z);

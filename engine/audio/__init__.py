@@ -117,6 +117,13 @@ def mix(scene, voice, frames, path):
                 h = 0.018 * band(t, 397, 1291) + 0.016 * band(t, 1606, 7227) + 0.007 * band(t, 6232, 11830)
                 e = np.sin(pi * t / 2.4) ** 1.1 * (0.7 + 1.06 * np.exp(-(((t - 1.6) / 0.28) ** 2)))
                 put(at, h * e * (1 + 0.31 * band(t, 27, 83)), d)
+        elif cue == "whistle":
+            t = clock(.378)
+            flutter = osc(t, 39 + 6 * t)
+            f = 2160 + 52 * flutter - 413 * np.exp(-t / .014) - 128 * (t / .378)**6
+            env = np.minimum(1., t / .012) * np.clip((.36 - t) / .057, 0., 1.)
+            tone = osc(t, f) + .28 * osc(t, f * 1.042) + .07 * band(t, 1800, 2750)
+            put(at, .026 * env * (.88 + .12 * flutter) * tone)
         elif cue == "crack":
             for i in range(34):
                 dt = 0 if i == 0 else r(0.022, 0.69)
@@ -176,6 +183,11 @@ def mix(scene, voice, frames, path):
 
     out *= 2.89 * scene.music
     out += foley
+    for at, sample_path, gain, pan in scene.samples:
+        raw = subprocess.check_output(
+            [ffmpeg(), "-v", "error", "-i", str(sample_path), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
+        )
+        put(at, np.frombuffer(raw, "<f4") * gain, pan)
     cmd = [
         ffmpeg(),
         "-v",

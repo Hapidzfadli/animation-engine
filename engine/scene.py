@@ -20,6 +20,7 @@ class Scene:
     music: float = 1.0
     signs: tuple = ()
     shader: str = ""
+    samples: tuple = ()  # (scene seconds, local audio path, linear gain, pan)
 
     def __post_init__(self):
         if self.fps != 30 or self.audio_start < 0:

@@ -184,6 +184,8 @@ def pose(
     hands=None,
     id=None,
     expression=None,
+    hip_anchor=None,
+    draw_limbs=True,
 ):
     who, slot = _material(m, spec, expression)
     o = np.asarray(o)
@@ -193,7 +195,8 @@ def pose(
     H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
     L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
     w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
-    hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+    hip = (o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+           if hip_anchor is None else np.asarray(hip_anchor))
     head = hip + B @ V(0, 1.49, 0.082)
     m.shape(
         hip,
@@ -425,6 +428,8 @@ def pose(
                 H,
                 57,
             )
+    if not draw_limbs:
+        return head, H
     for i, d in enumerate([-1, 1]):
         foot, anchor, *angle = (o + A @ V(0.194 * d, 0, 0.056 * d), 0) if feet is None else feet[i]
         footA = angle[0] if angle else A

@@ -50,16 +50,24 @@ def _pairs(frame, mask, idx):
 def _rim(renderer, frames, cap):
     scene = renderer.scene
     values = {s.name: [] for s in scene.cast}
+    next_frame = 0
     for f in frames[::6]:
         frame = renderer.draw(f, still=True)
         if cap is not None:
-            cap.set(cv.CAP_PROP_POS_FRAMES, f - frames.start)
+            # Decode the intervening frames once. Repeated seeking would decode
+            # every GOP from its keyframe for every rim-light sample.
+            while next_frame < f - frames.start:
+                if not cap.grab():
+                    raise ValueError(f"Missing video frame {next_frame + frames.start}")
+                next_frame += 1
             ok, frame = cap.read()
+            next_frame += 1
             if not ok:
                 raise ValueError(f"Missing video frame {f}")
             frame = cv.resize(frame, (renderer.w, renderer.h), interpolation=cv.INTER_AREA)
         mask = renderer._mask()
-        mask[int(0.58 * renderer.h) : int(0.79 * renderer.h)] = 0
+        center = scene.shot(f).caption_y
+        mask[max(0, int((center - 0.105) * renderer.h)) : int((center + 0.105) * renderer.h)] = 0
         for idx, name in enumerate(values, 1):
             values[name].extend(_pairs(frame, mask, idx))
     results = {}
