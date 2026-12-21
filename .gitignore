@@ -9,5 +9,9 @@ build/
 dist/
 
 engine-root.txt
-stories/
 output/
+
+# Cerita ikut di repo. Render (out/), cache dan riwayat MCP (.cache/), efek suara
+# pustaka (sfx/, lisensinya melarang disebar ulang) dan PNG pratinjau besar tetap lokal.
+sfx/
+stories/**/preview/*.png
