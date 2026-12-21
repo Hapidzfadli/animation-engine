@@ -408,6 +408,7 @@ def bioskop(m):
     for s in (-1, 1):
         m.box(o + V(12 * s, 5, 0), (.2, 12, 34), 199, 0.)
     m.box(SCREEN, (17, 7, .1), 181, 0.)
+    m.box(o + V(0, 11, 0), (24.4, .2, 32), 199, 0.)     # plafon
     for r in range(6):
         y = .3 * r
         z = -6 + 2.0 * r

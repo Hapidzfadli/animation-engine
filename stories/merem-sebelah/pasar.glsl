@@ -5,8 +5,8 @@ void deform(inout vec3 p, inout vec3 n) {}
 // Kilas balik 45,0-47,7 dtk memakai jam cerita yang lebih awal.
 float clock() {
     if(sec>=45.0 && sec<45.9) return 1.25+(sec-45.0);
-    if(sec>=45.9 && sec<46.8) return 11.15+(sec-45.9);
-    if(sec>=46.8 && sec<47.7) return 29.25+(sec-46.8);
+    if(sec>=45.9 && sec<46.8) return 12.4+(sec-45.9);
+    if(sec>=46.8 && sec<47.7) return 25.6+(sec-46.8);
     return sec;
 }
 const float MATI[7]=float[](33.817,29.84,31.60,0.80,2.70,2.95,16.92);
@@ -192,6 +192,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
         vec3 dusk = mix(vec3(.2,.17,.32), vec3(.38,.3,.42), .5+.5*n.y) + vec3(.55,.3,.18)*key*direct;
         vec3 moon = mix(vec3(.035,.045,.09), vec3(.06,.08,.15), .5+.5*n.y);
         c = base*(mix(dusk, moon, g) + hangat(pos,n) + kedip(pos,n));
+        if(mat==177) c = base*mix(vec3(.98,.9,.86), vec3(.8,.84,1.), g);  // kelopak = kulit tokoh, tak ikut gelap dunia
         if(mat==167){
             vec3 r = reflect(normalize(pos-eye), n);
             c += mix(vec3(.25,.18,.3), vec3(.03,.04,.08), g)*smoothstep(-.2,.6,r.y);
