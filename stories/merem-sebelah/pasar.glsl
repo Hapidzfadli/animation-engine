@@ -82,6 +82,15 @@ vec3 dasar(int k, vec3 p, vec3 n, float v) {
         return i==0?vec3(.95,.2,.3):i==1?vec3(.2,.7,.95):i==2?vec3(1.,.82,.15):i==3?vec3(.35,.85,.35):vec3(.85,.4,.95);
     }
     if(k==236) return vec3(.1,.4,.85);
+    // Pakaian tokoh (baju.py)
+    if(k==240) return vec3(.07,.11,.26)*(.92+.08*sin(p.y*60.));
+    if(k==241) return vec3(.46,.22,.09);
+    if(k==242) return vec3(.97,.95,.9);
+    if(k==243) return mix(vec3(.55,.82,.96), vec3(.97,.97,.95), step(.5,fract(p.y*9.)));
+    if(k==244) return vec3(.09,.1,.13)*(.9+.1*sin(p.x*70.+p.z*70.));
+    if(k==245) return vec3(.0,.44,.48);
+    if(k==246) return vec3(.8,.81,.86);
+    if(k==247) return vec3(1.,.42,.06);
     if(k==237) return vec3(.82,.14,.2);
     if(k==151) return vec3(.82,.12,.12);
     if(k==152) return vec3(1.,.72,.08);

@@ -6,7 +6,8 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from engine.animation import steps
-from engine.characters import CharacterSpec, pose
+from engine.characters import CharacterSpec
+from baju import dress_pose
 from engine.core import V, rot, roll, tilt, up, ease, lerp, unit, eye3
 from pasar import (moped, bulb_at, HOOK, SARI_LAMPU, SATE, DURIAN, PADAM, LAMPU_SATE, LAMPU_DURIAN,
                    POLE_LAMP, PANCI, KERUPUK, POND, POND_Y, POND_HALF, TOREN_TANK, BANNER_Z, CINEMA, BAKSO)
@@ -377,7 +378,7 @@ def sari(m, t):
     expr = 'surprised' if 15.9 < t < 18.4 or 28.6 < t < 35 else ('sad' if t > 63 else 'smile')
     if t > 34.5 and t < 63:
         expr = 'squint'
-    head, H = pose(m, t, SARI, o, yaw=yaw, turn=turn, lean=lean, hip_anchor=hip, hands=hands,
+    head, H = dress_pose(m, t, SARI, o, yaw=yaw, turn=turn, lean=lean, hip_anchor=hip, hands=hands,
                    feet=feet, expression=expr, id='sari')
     # Helm terbuka kuning dan syal merah berkibar.
     flap = sin(t * 13) * (.2 + motor_speed(t))
@@ -583,7 +584,7 @@ def raka(m, t, show_ring=0.):
         hands[1] = hip + A @ V(.55, .05, .25)
     if case_hand == 0 and t < 35.6 and (hands[0] is not None):
         pass
-    head, H = pose(m, t, RAKA, o, yaw=yaw, turn=turn, nod=nod, lean=lean, bank=bank, hip_anchor=hip,
+    head, H = dress_pose(m, t, RAKA, o, yaw=yaw, turn=turn, nod=nod, lean=lean, bank=bank, hip_anchor=hip,
                    hands=hands, feet=feet, expression=expr, id='raka')
     if t < 35.6 and hands[0] is not None:
         suitcase(m, hands[0], rot(yaw) @ roll(.1 * sin(t * 6)))
@@ -733,7 +734,7 @@ def goon(m, t, who, spec):
         if who == 'Bos' and 31.9 < t < 33.3:             # lompat menghindar: kaki melayang
             hop = sin(pi * ease(31.9, 32.6, t))
             feet = [(o + A0 @ V(-.24, .08 + .6 * hop, .05), None), (o + A0 @ V(.26, .08 + .45 * hop, -.05), None)]
-    head, H = pose(m, t, spec, o, yaw=yaw, turn=turn, lean=lean, bank=bank, hip_anchor=hip,
+    head, H = dress_pose(m, t, spec, o, yaw=yaw, turn=turn, lean=lean, bank=bank, hip_anchor=hip,
                    hands=hands, feet=feet, expression=expr, id=who)
     flash_ok = True
     real = [s for s in shots if s[2] != 'nyasar']
@@ -747,9 +748,6 @@ def goon(m, t, who, spec):
     if who == 'Bos':
         if t < LELE_SENGGOL:
             sunglasses(m, head, H, gold=True)
-        # Jas putih: kerah ungu dan dasi.
-        B = A @ tilt(lean)
-        m.ball(hip + B @ V(0, .82, .3), (.13, .2, .05), 162, R=B)
     else:
         sunglasses(m, head, H)
     if not in_pond:
@@ -808,7 +806,7 @@ def vendor(m, t, spec, o, yaw, role):
         m.box(hands[1] + A @ V(0, .15, .1), (.04, .32, .3), 155, R=A @ roll(.3 * sin(t * 14)))
     feet = [(o + A @ V(-.25, 0, 0), 0), (o + A @ V(.25, 0, 0), 0)]
     expr = 'smile' if clap > .2 else ('surprised' if danger else 'smile')
-    head, H = pose(m, t, spec, o, yaw=yaw, lean=lean, hip_anchor=hip, hands=hands, feet=feet,
+    head, H = dress_pose(m, t, spec, o, yaw=yaw, lean=lean, hip_anchor=hip, hands=hands, feet=feet,
                    expression=expr, id=spec.name)
     if role == 'sate':
         for j in range(6):
@@ -849,7 +847,7 @@ def penonton(m, t):
     trip = ease(52.75, 53.1, t)
     hands = [c + A @ V(-.45, 2.1 + .2 * sin(t * 3), .9 + .2 * sin(t * 2.2)), c + A @ V(.45, 2.0 + .2 * cos(t * 3.3), .9)]
     look = .45 * sin(t * 2.3)            # menoleh ke belakang mencari kursi kosong dalam gelap
-    head, H = pose(m, t, PENONTON, c, yaw=yaw, turn=look * (1 - trip), lean=.15 + .5 * trip, hands=hands, feet=feet,
+    head, H = dress_pose(m, t, PENONTON, c, yaw=yaw, turn=look * (1 - trip), lean=.15 + .5 * trip, hands=hands, feet=feet,
                    expression='surprised', id='penonton')
     bucket = hands[1] + V(0, -.1, .1)
     if t < 52.85:
