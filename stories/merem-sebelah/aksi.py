@@ -121,21 +121,38 @@ class Route:
         return atan2(d[0], d[2])
 
 
-def gait(t, route, stride=.75, contact=.69, fallback=0.):
-    """Kaki menapak di jalur: (feet, posisi tengah, yaw, fase)."""
+def gait(t, route, stride=.75, contact=.69, fallback=0., face=None, idbase=0):
+    """Kaki menapak di jalur: (feet, posisi tengah, yaw, fase).
+
+    face(t) -> yaw: langkah menyamping sambil tetap menghadap sasaran (strafe).
+    idbase: geser nomor pijakan supaya tidak bentrok dengan jalur lain milik tokoh yang sama.
+    """
     s = route.dist(t)
     phase = s / stride
 
-    def at(j, d):
-        c = route.at_s((j + .5) * stride)
-        h = route.heading(float(np.interp((j + .5) * stride, route.s, route.ts)), fallback)
-        return c + rot(h) @ V(.17 * d, 0, 0)
+    def t_of(j):
+        return float(np.interp((j + .5) * stride, route.s, route.ts))
 
     def head(j):                                   # arah telapak tetap per pijakan
-        return route.heading(float(np.interp((j + .5) * stride, route.s, route.ts)), fallback)
+        return face(t_of(j)) if face is not None else route.heading(t_of(j), fallback)
+
+    def at(j, d):
+        return route.at_s((j + .5) * stride) + rot(head(j)) @ V(.17 * d, 0, 0)
 
     feet = steps(phase, at, heading=head, contact=contact)
-    return feet, route.pos(t), route.heading(t, fallback), phase
+    feet = [(f[0], None if f[1] is None else f[1] + idbase, *f[2:]) for f in feet]
+    yaw = face(t) if face is not None else route.heading(t, fallback)
+    return feet, route.pos(t), yaw, phase
+
+
+def kick(t, times, decay=.09):
+    """Hentakan tembakan: 1 tepat saat menembak lalu meluruh cepat."""
+    k = 0.
+    for a in times:
+        d = t - a
+        if 0 <= d < .5:
+            k = max(k, exp(-d / decay) * min(1., d / .02 + .3))
+    return k
 
 
 # ------------------------------------------------------------------ properti di tubuh
@@ -259,14 +276,24 @@ def weapon(m, hand, R, t, times, flash_ok=True):
     m.box(at(0, .13, .17), (.14, .15, .56), 156, R=R)
     m.box(at(0, .2, .18), (.15, .05, .55), 157, R=R)
     muzzle = at(0, .14, .47)
-    if 0 <= dt < .09:
-        k = .96 - .68 * dt / .09
+    if 0 <= dt < .1:
+        k = 1.25 - .85 * dt / .1
         if flash_ok:
-            m.uniforms.update(flash=max(m.uniforms.get('flash', 0.), k * .26), burst=muzzle)
-        for j in range(7):
-            u = j * pi * 2 / 7
-            m.rod(muzzle, muzzle + R @ V(.27 * cos(u), .27 * sin(u), .3 + .15 * sin(j * 4)) * k, .03, 195)
-        m.ball(muzzle + R @ V(0, 0, .2 * k), V(.15, .15, .38) * k, 178, R=R)
+            m.uniforms.update(flash=max(m.uniforms.get('flash', 0.), k * .3), burst=muzzle)
+        for j in range(9):
+            u = j * pi * 2 / 9
+            m.rod(muzzle, muzzle + R @ V(.36 * cos(u), .36 * sin(u), .35 + .25 * sin(j * 4)) * k, .035, 195)
+        m.ball(muzzle + R @ V(0, 0, .28 * k), V(.2, .2, .55) * k, 178, R=R)
+        m.ball(muzzle + R @ V(0, 0, .1), V(.12, .12, .12) * k, 195)
+    for a in times:                                     # selongsong & asap
+        e = t - a
+        if 0 <= e < .75:
+            c = hand + R @ V(.1, .25, .12) + R @ V(1.5, .4, -.5) * e + up * (2.2 * e - 4.9 * e * e)
+            if c[1] < .03:
+                c = V(c[0], .03, c[2])
+            m.rod(c, c + R @ (rot(e * 40) @ V(0, 0, .09)), .022, 165, n=5)
+        if 0 <= e < .7:
+            m.air.emit(muzzle + R @ V(0, 0, .2 + .5 * e) + up * (.35 * e), .1 + .55 * e, .42 * (1 - e / .7), 3, a * 13)
     return muzzle
 
 
@@ -396,7 +423,14 @@ GL = V(3.75, POND_Y + .05, -24.75)
 
 RUN1 = Route([(1.45, -.3, 5.4), (2.2, 1.5, 4.6), (2.8, 1.2, 3.4), (3.3, .35, 2.65), (9.8, .35, 2.65),
               (10.25, -1.4, 2.3), (10.75, -2.9, .35)])
-RUN2 = Route([(12.2, 3.0, .45), (12.6, 3.5, 1.4), (13.4, 3.3, 4.2), (14.3, 2.2, 7.6), (14.5, 2.15, 7.9), (27.25, 2.15, 7.9)])
+RUN2 = Route([(12.2, 3.0, .45), (12.6, 3.5, 1.4), (13.4, 3.3, 4.2), (14.3, 2.2, 7.6), (14.5, 2.15, 7.9),
+              (18.6, 2.15, 7.9), (19.3, 1.25, 7.4), (19.95, 1.25, 7.4), (20.75, 2.95, 7.6), (21.5, 2.95, 7.6),
+              (22.3, 1.6, 7.15), (22.95, 1.6, 7.15), (23.75, 2.75, 7.7), (24.55, 2.75, 7.7), (25.5, 2.15, 7.9),
+              (27.25, 2.15, 7.9)])
+
+
+def _raka_face2(ts):
+    return lerp(RUN2.heading(ts, pi), pi, ease(13.9, 14.5, ts))
 WALK3 = Route([(35.6, -2.4, -29.0), (36.6, -2.4, -29.0), (38.4, -1.0, -28.3), (40.2, .4, -27.6),
                (42.0, 1.4, -27.0), (59.5, 1.4, -27.0), (60.25, P1[0], P1[2]), (64.9, P1[0], P1[2])])
 
@@ -484,7 +518,7 @@ def raka(m, t, show_ring=0.):
         for j in range(6):
             m.air.emit(o + A @ V(.2 * sin(j), .1, -.4 - .3 * j), .2, .3, 3, j + t * 5)
     elif t < 27.25:
-        feet, c, yaw, phase = gait(t, RUN2, .85, .69, fallback=pi)
+        feet, c, yaw, phase = gait(t, RUN2, .75, .8, face=_raka_face2)
         o = c
         A = rot(yaw)
         standing = ease(14.2, 14.5, t)
@@ -492,10 +526,9 @@ def raka(m, t, show_ring=0.):
             face = pi - 1.1 * (ease(15.8, 16.3, t) - ease(18.2, 18.8, t)) - .5 * ease(26.6, 27.2, t)
             yaw = lerp(yaw, face, standing)
             A = rot(yaw)
-            if t > 14.5:
-                feet = [(o + rot(pi) @ V(-.24, 0, .1), 103, rot(pi)), (o + rot(pi) @ V(.24, 0, -.1), 104, rot(pi))]
             bob = .06 * sin(t * 5)
-            hip = o + V(0, 1.36 + bob - .2 * sin(pi * ease(26.85, 27.25, t)), 0)
+            strafe = ease(18.5, 18.9, t) * (1 - ease(25.3, 25.8, t))
+            hip = o + V(0, 1.36 + bob - .2 * sin(pi * ease(26.85, 27.25, t)) - .22 * strafe, 0)
         lean = .25 * (1 - standing) + .08
         expr = 'smile' if 16.4 < t < 18.3 else 'determined'
         hands[0] = o + A @ V(-.6, 1.4, .3)
@@ -561,6 +594,11 @@ def raka(m, t, show_ring=0.):
     A = rot(yaw)
     if hip is None:
         hip = o + up * 1.36
+    k = kick(t, times)
+    if 1.45 <= t < 27.25 or t >= 35.6:
+        hip = hip + A @ V(0, -.04 * k, -.13 * k)
+        lean -= .22 * k
+        nod -= .2 * k
     # Tangan kanan memegang pistol, mengarah ke sasaran.
     shoulder = hip + A @ V(.39, .87, .03)
     gun_dir = None
@@ -581,7 +619,8 @@ def raka(m, t, show_ring=0.):
         if t > ANGKAT:
             hands[1] = lerp(lerp(GL, rest + up * .5, ease(ANGKAT, 61.9, t)), hip + A @ V(.2, 1.4, .55), wear - ease(63.1, 63.6, t))
     else:
-        hands[1] = hip + A @ V(.55, .05, .25)
+        lift = sin(pi * ease(53.85, 55.45, t))
+        hands[1] = hip + A @ V(.55, .05 + .75 * lift, .25 + .35 * lift)
     if case_hand == 0 and t < 35.6 and (hands[0] is not None):
         pass
     head, H = dress_pose(m, t, RAKA, o, yaw=yaw, turn=turn, nod=nod, lean=lean, bank=bank, hip_anchor=hip,
@@ -594,7 +633,11 @@ def raka(m, t, show_ring=0.):
         if cur is not None:
             tracer(m, muz, target_point(cur, t), t, cur[0])
     elif t < 59.5:
-        weapon(m, hands[1], A @ tilt(1.2), t, [])
+        spin = ease(54.0, 55.3, t)
+        if 0 < spin < 1:                               # putar pistol di jari: "mata yang merem sudah siap"
+            weapon(m, hands[1], A @ tilt(1.2 + 4 * pi * spin), t, [])
+        else:
+            weapon(m, hands[1], A @ tilt(1.2), t, [])
     eyelid(m, head, H, lid)
     if show_ring > 0:
         ring(m, head, H, show_ring)
@@ -624,13 +667,49 @@ DARK_ROUTE = {
 }
 
 
+def _fight_route(who):
+    """Baku tembak: anak buah tidak pernah diam, bergeser antar posisi lalu berhenti sebentar untuk menembak."""
+    idx = 0 if who == 'Bos' else int(who[-1])
+    rng = np.random.default_rng(31 + idx)
+    base = GPOS[who]
+    end = 31.9 if who == 'Bos' else 35.6
+    spans = [(0., 17.7), (21.95, end)] if who == 'Bos' else [(0., end)]
+    keys = []
+    for a, b in spans:
+        t = a
+        keys.append((t, *(base + (V(0, 0, 0) if a else V(rng.uniform(-1, 1), 0, rng.uniform(-.6, .6))))))
+        while t < b - 2.2:
+            hold = rng.uniform(.35, .8)
+            t += hold
+            keys.append((t, *keys[-1][1:]))
+            t += rng.uniform(.55, .85)
+            off = V(rng.uniform(-1.5, 1.5), 0, rng.uniform(-1.0, .9))
+            keys.append((t, *(base + off)))
+        keys.append((b - .7, *base))
+        keys.append((b, *base))
+    if who == 'Bos':
+        keys.insert([k[0] for k in keys].index(21.95), (18.4, *base))
+    if who in ('Anak1', 'Anak2'):                 # beri ruang kamera orbit Bos (18.6-22)
+        side = V(-1.7 if who == 'Anak1' else 1.7, 0, -1.6)
+        keys = [k for k in keys if not 17.0 < k[0] < 22.9]
+        keys += [(17.6, *(base + side)), (22.3, *(base + side))]
+        keys.sort(key=lambda k: k[0])
+    return Route([(k[0], k[1], k[3]) for k in keys])
+
+
+FIGHT = {w: _fight_route(w) for w in GPOS}
+# Merunduk saat peluru Raka nyaris kena, plus refleks acak.
+DUCK = {'Anak1': (5.3, 9.1, 26.0), 'Anak2': (6.2, 20.1, 14.6), 'Anak3': (23.3, 8.4, 28.1),
+        'Anak4': (13.05, 4.2, 25.6), 'Bos': (4.9, 13.0, 26.9)}
+
+
 def actor_pos(who, t):
     if who == 'Raka':
         return raka_pos(t)
     if who == 'Bos' and 31.9 < t < 33.2:
         return lerp(GPOS['Bos'], V(2.8, 0, -19.8), ease(31.9, 32.6, t))
     if t < 35.6 and not (who == 'Bos' and t >= 33.2):
-        return GPOS[who]
+        return FIGHT[who].pos(t)
     fall = JATUH[who]
     if t < fall:
         r = DARK_ROUTE[who]
@@ -679,7 +758,7 @@ def goon(m, t, who, spec):
     dark = t > 33.85
     if dark and not in_pond:
         r = DARK_ROUTE[who]
-        feet, c, yaw_r, phase = gait(t, r, .55, 1.0, fallback=yaw0)
+        feet, c, yaw_r, phase = gait(t, r, .55, 1.0, fallback=yaw0, idbase=500)
         if who in ('Anak1', 'Anak2') and t > TABRAK:     # terpental: kaki melayang, bukan menapak
             hop = abs(sin(pi * ease(TABRAK, TABRAK + .35, t)))
             feet = [(actor_pos(who, t) + rot(yaw0) @ V(-.24, .1 + .5 * hop, .1), None),
@@ -713,6 +792,16 @@ def goon(m, t, who, spec):
     A = rot(yaw)
     if hip is None:
         hip = o + up * 1.36
+    real_t = [s[0] for s in shots if s[2] != 'nyasar']
+    k = kick(t, real_t)
+    nod = -.22 * k
+    if not in_pond:
+        duck = max([sin(pi * ease(d - .15, d + .65, t)) for d in DUCK[who]] + [0.])
+        if who == 'Bos' and 19.4 < t < 21.75:
+            duck = 0.
+        hip = hip + A @ V(0, -.5 * duck - .05 * k, -.12 * k)
+        lean += .35 * duck - .22 * k
+        bank += .08 * k * (1 if idx % 2 else -1)
     shoulder = hip + A @ V(.39, .87, .03)
     if dark or in_pond:
         target = (o + up * 2.4 + _acak_dir(round(t * 2) / 2) * 6) if cur is None else target_point(cur, t)
@@ -727,14 +816,17 @@ def goon(m, t, who, spec):
         hands[0] = shoulder + A @ V(-.85, -.35, .45) if who != 'Bos' else hip + A @ V(-.6, .5, .5)
     if not dark and not in_pond and feet is None:
         A0 = rot(yaw0)
-        plant = 2 if t > 33.2 and who == 'Bos' else 0
-        feet = [(o + A0 @ V(-.24, 0, .05), plant, A0), (o + A0 @ V(.26, 0, -.05), plant, A0)]
+        if t > 33.2 and who == 'Bos':
+            feet = [(o + A0 @ V(-.24, 0, .05), 900, A0), (o + A0 @ V(.26, 0, -.05), 900, A0)]
+        else:
+            fr = FIGHT[who]
+            feet, c, _, _ = gait(t, fr, .55, 1.0, face=lambda ts: yaw_to(fr.pos(ts), raka_pos(ts)))
         if who == 'Bos' and 19.4 < t < 21.75:
             feet = [(o + rot(yaw) @ V(-.22, 0, 0), None), (o + rot(yaw) @ V(.22, .15 * abs(sin(t * 6)), 0), None)]
         if who == 'Bos' and 31.9 < t < 33.3:             # lompat menghindar: kaki melayang
             hop = sin(pi * ease(31.9, 32.6, t))
             feet = [(o + A0 @ V(-.24, .08 + .6 * hop, .05), None), (o + A0 @ V(.26, .08 + .45 * hop, -.05), None)]
-    head, H = dress_pose(m, t, spec, o, yaw=yaw, turn=turn, lean=lean, bank=bank, hip_anchor=hip,
+    head, H = dress_pose(m, t, spec, o, yaw=yaw, turn=turn, nod=nod, lean=lean, bank=bank, hip_anchor=hip,
                    hands=hands, feet=feet, expression=expr, id=who)
     flash_ok = True
     real = [s for s in shots if s[2] != 'nyasar']
@@ -891,10 +983,14 @@ def impact(m, t):
                 if age < .3:
                     m.rod(q, q + V(cos(a), sin(a) * .7 - .2, sin(a * 1.7)) * (.3 + 2.4 * age), .02, 195, n=4)
         elif kind in ('percik', 'koper', 'motor', 'acak', 'nyasar') and age < .7:
-            if age < .25:
-                for j in range(7):
-                    a = j * .9
-                    m.rod(q, q + V(cos(a), .6 + .5 * sin(j), sin(a)) * (.15 + 1.6 * age), .018, 195, n=4)
+            if age < .3:
+                for j in range(13):
+                    a = j * .49
+                    d = V(cos(a), .7 + .6 * sin(j * 1.7), sin(a))
+                    head_ = q + d * (2.6 * age) - up * 3 * age * age
+                    m.rod(head_ - d * .18, head_, .02, 195, n=4)
+            if age < .07:
+                m.ball(q, .35 * (1 - age / .07) + .08, 195)
             for j in range(6):
                 d = V(cos(j * 1.1), 1.2, sin(j * 1.1))
                 c = q + d * age * 1.8 - up * 4 * age * age
