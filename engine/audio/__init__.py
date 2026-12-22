@@ -236,5 +236,5 @@ def mix(scene, voice, frames, path):
         if level > -70:
             out *= 10 ** ((-14 - level) / 20)
         peaks = maximum_filter1d(np.max(abs(out), axis=1), 1201)
-        out *= uniform_filter1d(np.minimum(1, 0.75 / np.maximum(peaks, 0.0001)), 741)[:, None]
-    write(path, sr, (out * 32767).astype("<i2"))
+        out *= uniform_filter1d(np.minimum(1, 0.6 / np.maximum(peaks, 0.0001)), 741)[:, None]
+    write(path, sr, (np.clip(out, -1, 1) * 32767).astype("<i2"))

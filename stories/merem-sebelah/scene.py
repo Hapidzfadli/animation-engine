@@ -20,7 +20,7 @@ SUNS['gelap'] = ((-0.35, 0.8, -0.45), 0.0, 0.5)
 
 import pasar  # noqa: E402
 from pasar import CINEMA, PANCI, KERUPUK, POLE_LAMP, TOREN, TOREN_TANK, POND  # noqa: E402
-from aksi import (CAST, ANAK, BOS, VENDORS, clock, raka_pos, motor_pos, actor_pos, P1,  # noqa: E402
+from aksi import (SHOTS, JATUH, CAST, ANAK, BOS, VENDORS, clock, raka_pos, motor_pos, actor_pos, P1,  # noqa: E402
                   draw_motor, sari, raka, goon, vendor, cat, kerupuk_tins, clothes_rack, impact, lele,
                   glasses_floating, penonton)
 
@@ -128,8 +128,8 @@ M = flat(motor_pos)
 C = CINEMA
 CLOSE = .80
 
-# Efek sintetis bawaan engine dipakai sementara sampai berkas pustaka (Sonniss) disetujui.
-cues = [(0.0, 'rumble'), (.35, 'crack'), (.8, 'crack'), (1.05, 'crack'), (1.8, 'crack'), (2.35, 'crack'),
+# Efek sintetis bawaan engine (dipakai juga untuk waktu hentakan kamera).
+_SINTETIS = [(0.0, 'rumble'), (.35, 'crack'), (.8, 'crack'), (1.05, 'crack'), (1.8, 'crack'), (2.35, 'crack'),
         (2.7, 'crack'), (2.95, 'crack'), (3.2, 'crack'), (4.5, 'crack'), (5.05, 'crack'), (5.3, 'crack'),
         (5.62, 'crack'), (6.2, 'crack'), (6.6, 'crack'), (7.984, 'crack'), (8.05, 'thump'), (8.45, 'crack'),
         (9.05, 'crack'), (10.75, 'whistle'), (10.9, 'crack'), (11.3, 'crack'), (11.7, 'crack'), (12.7, 'crack'),
@@ -145,7 +145,35 @@ cues = [(0.0, 'rumble'), (.35, 'crack'), (.8, 'crack'), (1.05, 'crack'), (1.8, '
         (55.8, 'click'), (57.3, 'click'), (58.3, 'step'), (59.04, 'chime'), (60.4, 'step'), (62.95, 'click'),
         (64.12, 'chime')]
 
-PUNCH[:] = [a for a, c in cues if c in ('crack', 'thump')]
+PUNCH[:] = [a for a, c in _SINTETIS if c in ('crack', 'thump')]
+
+# Efek suara pustaka (Freesound CC0, lihat sfx.md). Sintetis tetap untuk bunyi yang tidak ada di pustaka.
+K = 'sfx/freesound/klip/'
+
+
+def _sfx():
+    out = [(a, c) for a, c in _SINTETIS if c not in ('crack',) and not (c == 'thump' and a in (8.05, 12.75))]
+    out = [(a, c) for a, c in out if not (c == 'thump' and 41.0 < a < 42.2)]
+    rng = np.random.default_rng(5)
+    for i, (ts, who, kind, p) in enumerate(SHOTS):
+        near = who == 'Raka'
+        out.append((ts, K + f'tembak{1 + i % 3}.wav', .7 if near else float(rng.uniform(.38, .55))))
+        if near:
+            out.append((ts + .38, K + 'selongsong.wav', .3))
+        hit = ts + .06
+        if kind == 'bohlam':
+            out.append((hit, K + 'bohlam.wav', .85))
+        elif kind in ('panci', 'kaleng', 'koper', 'toren'):
+            out.append((hit, K + 'panci.wav', .8 if kind == 'panci' else .55))
+        elif kind in ('percik', 'motor') and i % 3 == 0:
+            out.append((hit, K + 'pantul.wav', .45))
+    out += [(11.4, K + 'motor_datang.wav', .6), (27.6, K + 'motor_kejar.wav', .55), (25.25, K + 'tepuk.wav', .55)]
+    out += [(t + .02, K + 'cebur.wav', .75) for t in JATUH.values()]
+    out.append((14.05, K + 'kaca.wav', .4))           # rak kerupuk & toples pecah
+    return sorted(out, key=lambda c: c[0])
+
+
+cues = _sfx()
 
 shots = [
     # 0.0 "Di tengah baku tembak, Raka malah menembaki lampu pasar."  (menyapu rendah lalu naik, miring)
