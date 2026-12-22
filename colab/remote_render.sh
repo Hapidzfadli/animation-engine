@@ -18,7 +18,7 @@ PY
 )
 echo "GL_RENDERER: $GL"
 case "$GL" in *NVIDIA*|*Tesla*) ;; *) echo "RENDER_GAGAL: bukan GPU NVIDIA ($GL)"; exit 1;; esac
-python -m engine render "stories/$SLUG" --quality "$Q"
+if [ -z "$PART" ]; then python colab/parallel_render.py "stories/$SLUG" "$Q" ${PROSES:-}; else python -m engine render "stories/$SLUG" --quality "$Q"; fi
 python -m engine sheet "$OUT/$Q.mp4"
 python -m engine check "stories/$SLUG" --video "$OUT/$Q.mp4" || true
 echo RENDER_SELESAI
