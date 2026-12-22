@@ -146,7 +146,8 @@ def shader():
     power = ",".join(f"{k:.3f}" for _, _, k in src)
     head = (f"const int NGLOW={len(src)};\nconst vec4 GLOW[NGLOW]=vec4[](\n    {body});\n"
             f"const float GLOWK[NGLOW]=float[]({power});\n")
-    return head + Path(__file__).with_name('pasar.glsl').read_text(encoding='utf-8')
+    here = Path(__file__).parent
+    return head + (here / 'pasar.glsl').read_text(encoding='utf-8') + (here / 'portrait.glsl').read_text(encoding='utf-8')
 
 
 # ---------------------------------------------------------------- bangunan

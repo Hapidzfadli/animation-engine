@@ -15,8 +15,8 @@ from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
 
 # Malam: matahari sangat rendah jadi lampu pasar yang memberi cahaya; setelah padam, cahaya bulan saja.
-SUNS['senja'] = ((0.856, 0.24, -0.35), 0.7, 0.12)
-SUNS['gelap'] = ((-0.35, 0.8, -0.45), 0.0, 0.7)
+SUNS['senja'] = ((0.856, 0.24, -0.35), 0.3, 0.0)
+SUNS['gelap'] = ((-0.35, 0.8, -0.45), 0.0, 0.5)
 
 import pasar  # noqa: E402
 from pasar import CINEMA, PANCI, KERUPUK, POLE_LAMP, TOREN, TOREN_TANK, POND  # noqa: E402
@@ -80,6 +80,7 @@ def shot(name, start, keys, light=None, **kw):
     if light is None:
         light = 'senja' if start < DARK or name in FLASH else 'gelap'
     kw.setdefault('shadow', ((0, 0, -8), 46))
+    kw.setdefault('rim', 2.0 if light == 'senja' else 1.0)   # wajah putih di siang cerah butuh rim lebih kuat
     return Shot(name, start, keys, light=light, sd=.12, **kw)
 
 

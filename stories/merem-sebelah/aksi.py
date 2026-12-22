@@ -11,23 +11,24 @@ from engine.core import V, rot, roll, tilt, up, ease, lerp, unit, eye3
 from pasar import (moped, bulb_at, HOOK, SARI_LAMPU, SATE, DURIAN, PADAM, LAMPU_SATE, LAMPU_DURIAN,
                    POLE_LAMP, PANCI, KERUPUK, POND, POND_Y, POND_HALF, TOREN_TANK, BANNER_Z, CINEMA, BAKSO)
 
-RAKA = CharacterSpec("Raka", "swept", "#ffe2c6", "#ff7417", "#2b4d39", hair="#1a1423",
-                     cheek="#ffaa98", expression="determined")
-SARI = CharacterSpec("Sari", "knit", "#fff1e4", "#3a6db3", "#e5383b", hat="#ffcf2a",
-                     cheek="#ffa5a5", expression="smile")
-BOS = CharacterSpec("Bos", "swept", "#ffe6d0", "#f6f1e7", "#7b3db3", hair="#120d19",
-                    cheek="#ffb4a8", expression="smile")
-ANAK = [CharacterSpec(f"Anak{i + 1}", "knit", "#ffe3cb", "#1c1e29", "#383a47", hat=c,
-                      cheek="#ffa99f", expression="determined")
-        for i, c in enumerate(("#e2302c", "#2db05a", "#2f6de2", "#f3c11a"))]
-SATEP = CharacterSpec("PakSate", "curl", "#ffe0c0", "#f2efe6", "#c9372c", hair="#2a1d1a",
-                      cheek="#ffa99a", expression="smile")
-DURIANP = CharacterSpec("PakDurian", "plain", "#ffe4c8", "#2f8a55", "#f6e7b8", hat="#d4572a",
-                        cheek="#ffa99a", expression="smile")
-IBU = CharacterSpec("IbuMainan", "knit", "#fff0e0", "#d1457a", "#ffe7a8", hat="#7a3fb0",
-                    cheek="#ffa5a5", expression="smile")
-PENONTON = CharacterSpec("Penonton", "curl", "#ffe6cc", "#5a6cc0", "#f1e2c4", hair="#2b1e2e",
-                         cheek="#ffa99a", expression="surprised")
+# Palet tokoh mengikuti "Terus, Terus... Hop!": kulit putih hangat, pipi merah muda, baju jenuh, celana navy.
+RAKA = CharacterSpec("Raka", "swept", "#fffdf9", "#ff7418", "#152342", hair="#1a1423",
+                     cheek="#ffb1ad", expression="determined")
+SARI = CharacterSpec("Sari", "knit", "#fffefa", "#016b75", "#ffbf3d", hat="#ffcf2a",
+                     cheek="#ffb4b0", expression="smile")
+BOS = CharacterSpec("Bos", "swept", "#fffdf9", "#f6f1e7", "#751d35", hair="#120d19",
+                    cheek="#ffb2aa", expression="smile")
+ANAK = [CharacterSpec(f"Anak{i + 1}", "knit", "#fffefa", "#211b35", "#152342", hat=c,
+                      cheek="#ffb1ad", expression="determined")
+        for i, c in enumerate(("#bc2440", "#0f9a5a", "#1f6fe0", "#f3b21a"))]
+SATEP = CharacterSpec("PakSate", "curl", "#fffaf4", "#f2efe6", "#bc2440", hair="#211e35",
+                      cheek="#ffb0a8", expression="smile")
+DURIANP = CharacterSpec("PakDurian", "plain", "#fffaf4", "#0f8a5a", "#ffbf3d", hat="#d4572a",
+                        cheek="#ffb0a8", expression="smile")
+IBU = CharacterSpec("IbuMainan", "knit", "#fffefa", "#d1457a", "#ffe7a8", hat="#7a3fb0",
+                    cheek="#ffb4b0", expression="smile")
+PENONTON = CharacterSpec("Penonton", "curl", "#fffefa", "#24386a", "#ffbf3d", hair="#211e35",
+                         cheek="#ffb0a8", expression="surprised")
 CAST = (RAKA, SARI, BOS, *ANAK, SATEP, DURIANP, IBU, PENONTON)
 
 # ------------------------------------------------------------------ waktu

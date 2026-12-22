@@ -13,26 +13,39 @@ const float MATI[7]=float[](33.817,29.84,31.60,0.80,2.70,2.95,16.92);
 float gelap() {return smoothstep(33.82,34.0,clock());}
 float darurat() {return smoothstep(61.2,61.6,sec);}
 
+float puff(vec2 p,vec2 c,vec2 r) {return length((p-c)/r);}
 vec3 malam(vec3 d) {
-    float h = d.y;
+    // Sore cerah ala "Terus, Terus... Hop!", lalu malam biru setelah lampu padam.
+    float h = max(0.,d.y);
     float g = gelap();
-    vec3 c = mix(vec3(1.2,.52,.3), vec3(.62,.24,.42), smoothstep(-.02,.16,h));
-    c = mix(c, vec3(.2,.11,.33), smoothstep(.1,.42,h));
-    c = mix(c, vec3(.035,.04,.12), smoothstep(.38,.95,h));
-    // Setelah padam, cahaya kota di cakrawala ikut hilang.
-    c = mix(c, mix(vec3(.12,.1,.22), vec3(.02,.025,.07), smoothstep(-.02,.5,h)), .78*g);
-    vec2 sp = d.xz/max(.08,h)*.9;
+    vec3 c = mix(vec3(1.28,.82,.5), vec3(.4,.78,.98), smoothstep(.0,.36,h));
+    c = mix(c, vec3(.06,.38,.84), smoothstep(.28,.78,h));
+    vec2 p = d.xz/max(.1,d.y)*.18;
+    float cloud = min(puff(p,vec2(-.42,.18),vec2(.26,.09)), puff(p,vec2(-.3,.24),vec2(.12,.11)));
+    cloud = min(cloud, puff(p,vec2(.34,-.3),vec2(.24,.12)));
+    cloud = min(cloud, puff(p,vec2(.46,-.24),vec2(.12,.1)));
+    cloud = min(cloud, puff(p,vec2(-.1,-.62),vec2(.3,.07)));
+    cloud = min(cloud, puff(p,vec2(.05,.55),vec2(.22,.08)));
+    cloud += .07*(noise(p*4.)-.5);
+    vec3 cumulus = mix(vec3(1.22,1.0,.84), vec3(.98,.88,.92), smoothstep(.8,.95,cloud));
+    c = mix(c, cumulus, (1.-smoothstep(.97,1.01,cloud))*smoothstep(.04,.14,h));
+    // Matahari turun selama kejar-kejaran: langit makin jingga-ungu sebelum padam.
+    float turun = smoothstep(22.,33.8,clock());
+    c = mix(c, c*vec3(.78,.62,.95)+vec3(.12,.02,.06)*(1.-smoothstep(.0,.4,h)), .55*turun);
+    vec3 sun = normalize(vec3(.856,.24,-.35));
+    float sd = length(d-sun);
+    c += vec3(1.,.66,.3)*(.7*exp(-sd*6.)+.8*(1.-smoothstep(.05,.054,sd)));
+    // Malam: biru jernih, bintang, bulan sabit.
+    vec3 n = mix(vec3(.3,.42,.72), vec3(.07,.12,.32), smoothstep(-.02,.6,h));
+    vec2 sp = d.xz/max(.08,d.y)*.9;
     vec2 cell = floor(sp*42.);
-    float st = hash(cell);
     vec2 f = fract(sp*42.)-.5;
-    float star = smoothstep(.985,1.,st)*smoothstep(.17,.0,length(f));
-    c += vec3(.9,.92,1.1)*star*smoothstep(.12,.4,h)*(.55+.6*g);
-    // Bulan sabit di kiri atas.
+    n += vec3(.9,.92,1.1)*smoothstep(.985,1.,hash(cell))*smoothstep(.17,.0,length(f))*smoothstep(.12,.4,h);
     vec3 moon = normalize(vec3(-.62,.5,-.6));
     float md = length(d-moon), mo = length(d-moon-vec3(.008,.006,0.));
-    c += vec3(1.1,1.0,.8)*(1.-smoothstep(.017,.019,md))*smoothstep(.016,.019,mo);
-    c += vec3(.25,.22,.35)*exp(-md*9.)*.5;
-    return c;
+    n += vec3(1.2,1.12,.95)*(1.-smoothstep(.017,.019,md))*smoothstep(.016,.019,mo);
+    n += vec3(.4,.5,.8)*exp(-md*7.)*.6;
+    return mix(c, n, g);
 }
 #define sky malam
 
@@ -46,7 +59,7 @@ vec3 hangat(vec3 p, vec3 n) {
         float r = length(d);
         float facing = .45+.55*max(0.,dot(n,d/r));
         float flick = .94+.06*sin(sec*31.+float(i)*7.);
-        sum += vec3(1.,.58,.24)*GLOWK[i]*facing*flick*(1.6/(1.+.55*r*r)+.22*exp(-r*.32));
+        sum += vec3(1.,.66,.34)*GLOWK[i]*facing*flick*(1.5/(1.+.5*r*r)+.18*exp(-r*.3));
     }
     return sum;
 }
@@ -101,7 +114,7 @@ vec3 dasar(int k, vec3 p, vec3 n, float v) {
         float h = fract(v*.618);
         return h<.2?vec3(.95,.2,.3):h<.4?vec3(.2,.7,.95):h<.6?vec3(1.,.82,.15):h<.8?vec3(.35,.85,.35):vec3(.85,.4,.95);
     }
-    if(k==177) return vec3(1.,.86,.74);
+    if(k==177) return vec3(1.,.99,.975);
     if(k==182) return vec3(.55,.05,.08);
     if(k==183) return vec3(.12,.08,.1);
     if(k==184) return vec3(1.,.86,.18);
@@ -144,11 +157,11 @@ vec3 lantai(vec2 x, vec3 reflection, float slope) {
     vec3 b = texture(field, x*vec2(.05,.07)).xyz-.5;
     float pool = smoothstep(-.12,.2,b.x+.45*a.x+.2*b.y);
     float grit = .5*a.z+.43*a.y+.1*b.z;
-    vec3 c = vec3(.1,.095,.12)*(1.-.7*gelap())+grit*.04;
-    if(abs(x.x)<5.)c *= 1.15;
+    vec3 c = mix(vec3(.2,.25,.36), vec3(.1,.14,.26), gelap())+grit*.056;
+    c += vec3(.057,.04,.061)*pool;
     c += hangat(vec3(x.x,0.,x.y), vec3(0.,1.,0.))*.08 + kedip(vec3(x.x,0.,x.y), vec3(0.,1.,0.))*.12;
-    float wet = .05+.34*pool+.04*grit+.08*(1.-slope);
-    return c+reflection*wet*(mirrorSky?.55:1.);
+    float wet = .06+.22*pool+.045*grit+.08*(1.-slope);
+    return c+reflection*wet*(mirrorSky?.6:1.);
 }
 
 void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
@@ -177,7 +190,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
         vec3 base = dasar(mat,pos,n,v);
         vec3 toScreen = vec3(300.,6.2,-14.)-pos;
         float sg = 1.4/(1.+.012*dot(toScreen,toScreen))*(.35+.65*max(0.,dot(n,normalize(toScreen))));
-        c = base*(vec3(.03,.03,.05)+vec3(.75,.85,1.)*sg);
+        c = base*(vec3(.07,.07,.12)+vec3(.8,.9,1.1)*sg);
     } else {
         vec3 base = dasar(mat,pos,n,v);
         vec3 pt = mirror?vec3(street.x,.003,street.y):p;
@@ -188,11 +201,18 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
             float ang = float(i)*1.5708;
             direct += .25*texture(shade, sc+vec3(cos(ang)*.0004,sin(ang)*.0004,0.));
         }
-        float key = max(0.,dot(n,normalize(vec3(.86,.26,-.35))));
-        vec3 dusk = mix(vec3(.2,.17,.32), vec3(.38,.3,.42), .5+.5*n.y) + vec3(.55,.3,.18)*key*direct;
-        vec3 moon = mix(vec3(.035,.045,.09), vec3(.06,.08,.15), .5+.5*n.y);
-        c = base*(mix(dusk, moon, g) + hangat(pos,n) + kedip(pos,n));
-        if(mat==177) c = base*mix(vec3(.98,.9,.86), vec3(.8,.84,1.), g);  // kelopak = kulit tokoh, tak ikut gelap dunia
+        // Sore cerah (resep Hop): ambien biru langit, kunci hangat, bayangan kebiruan.
+        float l = dot(n, normalize(vec3(.856,.6,-.35)));
+        float key = .6*smoothstep(-.28,-.09,l)+.4*smoothstep(.32,.49,l);
+        vec3 dusk = mix(vec3(.49,.611,.814), vec3(1.14,.98,.8), key)*mix(vec3(.78,.84,.94), vec3(1.05,1.,.95), direct);
+        dusk *= mix(vec3(1.), vec3(.82,.74,.9), smoothstep(22.,33.8,clock()));
+        vec3 vv = normalize(eye-pos);
+        dusk += vec3(.075,.149,.21)*pow(1.-abs(dot(n,vv)),3.);
+        // Malam biru modern: tetap terbaca, bulan sebagai kunci dingin.
+        float mk = max(0.,dot(n,normalize(vec3(-.35,.8,-.45))));
+        vec3 moon = mix(vec3(.22,.28,.5), vec3(.36,.44,.74), .5+.5*n.y) + vec3(.3,.4,.7)*mk*(.4+.6*direct);
+        c = base*(mix(dusk, moon, g) + hangat(pos,n)*mix(.55,1.,g) + kedip(pos,n));
+        if(mat==177) c = base*mix(vec3(.96,.95,.95), vec3(.68,.76,1.), g);  // kelopak = kulit tokoh, tak ikut gelap dunia
         if(mat==167){
             vec3 r = reflect(normalize(pos-eye), n);
             c += mix(vec3(.25,.18,.3), vec3(.03,.04,.08), g)*smoothstep(-.2,.6,r.y);
@@ -207,7 +227,10 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
     float haze = 1.-exp(-.0045*max(d-20.,0.));
     if(menyala(mat)) haze *= .35;
     if(mat==80) haze = 0.;
-    if(pos.x<200.) c = mix(c, mix(vec3(.36,.2,.32), vec3(.03,.035,.08), g), haze);
+    if(pos.x<200.) c = mix(c, mix(vec3(.62,.8,.95)+vec3(.36,.1,.0)*exp(-abs(p.y)*.05), vec3(.2,.27,.48), g), haze);
+    // Grading: sedikit lebih jenuh dan kontras.
+    float lum = dot(c, vec3(.2126,.7152,.0722));
+    c = max(vec3(0.), mix(vec3(lum), c, 1.08));
     if(mirror) c = lantai(street, c, eye.y/length(eye-vec3(street.x,0.,street.y)));
     // Netralkan kabut alpine engine yang diterapkan sesudah hook ini.
     float fogBase = 1.-exp(-mix(.0068,.00153,wide)*max(0.,d-6.));

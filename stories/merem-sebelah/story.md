@@ -77,3 +77,10 @@ Cahaya: babak 1–5 hangat dari bohlam dan kilatan tembakan. Babak 6–8 nyaris 
 - "Nah. Sekarang baru keren.": [deadpan].
 
 [Naskah suara](script.txt)
+
+## Gaya visual (revisi 22 Des 2026)
+
+Acuan: "Terus, Terus… Hop!" (`stories/jakarta`).
+- 0–34 dtk: sore cerah. Langit biru dengan awan, matahari rendah, ambien biru langit dengan kunci hangat, aspal biru-abu basah. Matahari turun pelan mulai 22 dtk sehingga langit makin jingga-ungu sebelum lampu terakhir pecah.
+- Sesudah 33,8 dtk: malam biru modern yang tetap terbaca, dengan bulan sebagai cahaya kunci dingin. Lampu darurat merah-biru menyala di akhir.
+- Tokoh: kulit putih hangat `#fffdf9`, pipi merah muda, baju jenuh (oranye, toska, marun), celana navy. Wajah memakai pencahayaan potret yang sama dengan Hop (`portrait.glsl`).
