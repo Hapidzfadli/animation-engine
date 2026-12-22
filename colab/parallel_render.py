@@ -79,12 +79,17 @@ def main():
         segs = pool.map(_worker, jobs)
     audio = tmp / "mix.wav"
     mix(scene, folder / "voice.mp3", frames, audio)
-    (tmp / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
+    # Sambung lewat MPEG-TS: concat demuxer MP4 pernah merusak batas segmen (NAL size).
+    ts = []
+    for sp in segs:
+        t = Path(sp).with_suffix(".ts")
+        subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", sp, "-c", "copy",
+                        "-bsf:v", "h264_mp4toannexb", "-f", "mpegts", str(t)], check=True)
+        ts.append(str(t))
     dest = out / f"{quality}.mp4"
     part = out / f"{quality}.partial.mp4"
-    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
-                    "-i", str(tmp / "list.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest",
+    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", "concat:" + "|".join(ts), "-i", str(audio),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest",
                     "-movflags", "+faststart", str(part)], check=True)
     levels = decode(part)
     if levels["peak_dbtp"] > -1:
