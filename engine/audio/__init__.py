@@ -1,3 +1,5 @@
+from pathlib import Path
+from functools import lru_cache
 import re
 import shutil
 import subprocess
@@ -95,7 +97,22 @@ def mix(scene, voice, frames, path):
         note(at, 1323, v * 0.35, 0.021, pan)
         rush(at, 0.017, 579, 4648, v * 0.69, pan, 0.0009)
 
-    for at, cue in scene.cues:
+    root = Path(__file__).resolve().parents[2]
+
+    @lru_cache(None)
+    def sample(name):
+        # Berkas pustaka (mis. sfx/sonniss/pistol.wav), dibaca relatif ke akar repo.
+        cmd = [ffmpeg(), "-loglevel", "error", "-i", str(root / name), "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"]
+        return np.frombuffer(subprocess.check_output(cmd), "<f4").reshape(-1, 2)
+
+    for at, cue, *gain in scene.cues:
+        if cue.endswith((".wav", ".flac", ".mp3", ".ogg")):
+            x = sample(cue) * (gain[0] if gain else 1.0)
+            i = int(at * sr)
+            n = min(len(x), len(out) - i)
+            if n > 0:
+                out[i : i + n] += x[:n]
+            continue
         if cue == "step":
             click(at, 0.04)
             rush(at + 0.013, 0.044, 138, 1275, 0.039, 0.41)
