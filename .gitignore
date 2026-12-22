@@ -15,4 +15,3 @@ output/
 # pustaka (sfx/, lisensinya melarang disebar ulang) dan PNG pratinjau besar tetap lokal.
 sfx/
 stories/**/preview/*.png
-sfx/
