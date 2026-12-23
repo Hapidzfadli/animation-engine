@@ -59,7 +59,9 @@ def _worker(args):
 def main():
     folder = Path(sys.argv[1]).resolve()
     quality = sys.argv[2] if len(sys.argv) > 2 else "preview"
-    n = int(sys.argv[3]) if len(sys.argv) > 3 else max(1, (os.cpu_count() or 2) - 1)
+    # Satu proses per vCPU (maks 6): proses bergantian antara Python (bangun dunia) dan GPU,
+    # jadi cpu-1 menyia-nyiakan separuh T4 standar (2 vCPU -> hanya 1 proses).
+    n = int(sys.argv[3]) if len(sys.argv) > 3 else min(6, os.cpu_count() or 2)
     sys.path.insert(0, str(folder))
     from engine.audio import ffmpeg, mix
     from engine.review import decode
