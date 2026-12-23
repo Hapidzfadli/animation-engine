@@ -142,7 +142,7 @@ def particles(m, t, head, axes):
     particles = fx.pack()              # N×7 float32 array or None
 ~~~
 
-`Air.emit` also takes N×3 centers and broadcastable arrays. Kinds 0–3 mean flakes, powder, steam and smoke. `powder` takes normalized age in [0,1). The scene may update `m.uniforms` with `flash` (intensity), `burst` (world position), `tm` (shader clock), `normalBlend` or `glint`. Optional `Scene(shader=...)` takes trusted GLSL defining `deform(inout vec3 p,inout vec3 n)` for terrain and `paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit)` for surfaces. See the flight's `slope.glsl` for both hooks.
+`Air.emit` also takes N×3 centers and broadcastable arrays. Kinds 0–3 mean flakes, powder, steam and smoke. `powder` takes normalized age in [0,1). The scene may update `m.uniforms` with `flash` (intensity), `burst` (world position), `tm` (shader clock), `normalBlend` or `glint`. Optional `Scene(shader=...)` takes trusted GLSL defining `deform(inout vec3 p,inout vec3 n)` for terrain and `paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit)` for surfaces. See the flight's `slope.glsl` for both hooks. A scene shader that defines `SCENE_FINISH` must also define `vec3 finish(vec3 col,int k,vec3 p,vec3 n,float dist)`; it runs last for every material, actors included (for example to tint everything under water).
 
 ## Geometry reference
 

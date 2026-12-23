@@ -379,6 +379,9 @@ void main(){
         }
         col*=1.-vec3(.98,.891,.61)*occlusion;
     }
+    #ifdef SCENE_FINISH
+    col=finish(col,k,P,n,dist);  // optional scene hook after fog, for every material including actors
+    #endif
     color=vec4(col,dist);
     if(trace){
         color=vec4(0.);
