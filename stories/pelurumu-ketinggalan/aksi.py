@@ -768,7 +768,7 @@ def bima(m, t, real_t):
         yaw, tray = st['yaw'], st['tray']
         A = rot(yaw)
         if t < 15.75:
-            feet = planted(o, yaw, 40)
+            feet = planted(o, yaw_to(o, BOSP), 40)
             dip = sin(pi * ease(14.85, 15.65, t))
             hands[0] = lerp(o + A @ V(-.5, 1.3, .1), bos_pocket(t), dip)
             lean = .1 + .12 * dip
