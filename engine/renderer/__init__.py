@@ -12,7 +12,7 @@ from scipy.ndimage import gaussian_filter1d
 from ..camera import project
 from ..characters import _material, _palette, _skull
 from ..core import Mesh, V, ease, unit
-from ..export import _font, caption
+from ..export import _font, caption, watermark
 from ..lighting import SUNS, sunlight
 
 cv.setNumThreads(3)
@@ -275,6 +275,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         frame = cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
 
         caption(frame, f / self.scene.fps + self.scene.audio_start, self.words, shot.caption_y)
+        if self.scene.mark:
+            watermark(frame, self.scene.mark)
         return frame
 
     def _mask(self):

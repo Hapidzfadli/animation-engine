@@ -979,9 +979,10 @@ def bima(m, t, real_t):
             m.ball(o + up * .3 + A @ V(.2 * sin(j * 3 + t * 9), .1 * j, -.3 - .25 * j), .07, 194)
     else:                                       # di jalan: lempar flashdisk ke polisi
         o = LAND
-        yaw = yaw_to(LAND, COP)
+        keluar = LAND - helix(1.)
+        yaw = lerp_yaw(atan2(keluar[0], keluar[2]), yaw_to(LAND, COP), ease(SELUNCUR[1] + .45, SELUNCUR[1] + .75, t))
         A = rot(yaw)
-        feet = planted(o, yaw, 800)
+        feet = planted(o, yaw_to(LAND, COP), 800)
         throw = ease(LEMPAR[0] - .3, LEMPAR[0], t) - ease(LEMPAR[1], LEMPAR[1] + .5, t)
         hands[1] = o + A @ V(.55, 1.6 + 1.2 * throw, -.4 + .9 * throw)
         hands[0] = o + A @ V(-.6, 1.3, .2)

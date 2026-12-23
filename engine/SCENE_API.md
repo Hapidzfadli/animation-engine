@@ -57,6 +57,8 @@ scene = Scene(length=4.5, fps=30, shots=[shot], world=world, animate=animate,
 
 ## Recorded effects
 
+`Scene(mark="PZClip")` draws a small channel badge top left on every frame.
+
 Local recordings can be mixed with `Scene(samples=((1.2, Path("sfx/brake.wav"), 0.25, -0.4),))`.
 Each entry gives time in scene seconds, a local file, linear gain, and pan from -1 (left) to 1 (right).
 The mixer uses FFmpeg to decode mono at 48 kHz. Only the narration uses `audio_start`.

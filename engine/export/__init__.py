@@ -52,6 +52,32 @@ def caption(frame, t, words, center=0.685):
     roi[:] = roi + data[:, :, 3:] / 255.0 * (data[:, :, 2::-1].astype(float) - roi)
 
 
+@lru_cache(8)
+def _badge(text, width):
+    """Channel pill: play icon + name. Drawn at 3x and shrunk for smooth edges."""
+    u = 3 * width / 1080
+    font = _font(round(38 * u))
+    box = font.getbbox(text)
+    w, h = round(68 * u + box[2] - box[0] + 20 * u), round(56 * u)
+    tile = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(tile)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(10, 8, 20, 120), outline=(255, 255, 255, 110), width=round(2 * u))
+    cx, cy, r = 30 * u, h / 2, 17 * u
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill="#ffcc33", outline="#241726", width=round(3 * u))
+    d.polygon([(cx - 5 * u, cy - 8 * u), (cx + 9 * u, cy), (cx - 5 * u, cy + 8 * u)], fill="#241726")
+    d.text((58 * u - box[0], cy), text, font=font, fill="white", anchor="lm")
+    return np.array(tile.resize((w // 3, h // 3), Image.LANCZOS)).astype(float)
+
+
+def watermark(frame, text, opacity=0.8):
+    W = frame.shape[1]
+    im = _badge(text, W)
+    h, w = im.shape[:2]
+    x, y = round(W * 40 / 1080), round(W * 118 / 1080)
+    roi = frame[y : y + h, x : x + w]
+    roi[:] = roi + im[:, :, 3:] / 255 * opacity * (im[:, :, 2::-1] - roi)
+
+
 def render(renderer, voice, frames, dest, cache):
     import subprocess
     from tempfile import TemporaryDirectory
