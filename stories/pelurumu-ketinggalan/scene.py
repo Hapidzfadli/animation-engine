@@ -81,8 +81,22 @@ def _beyond(a, b, pad=.4):
     return (*out, *b[3:])
 
 
+# Mundurkan kamera dari titik bidik (1 = seperti ditulis di key). Tokoh harus tampak setengah badan atau lebih,
+# wajah penuh hanya untuk puncak emosi.
+JAUH = dict(hook=1.1, saku=1.25, gulung=1., pelayan=1.3, copet=1.1, mulus=1.55, dering=1.6, dangdut=1.15, dor=1.6,
+            tameng=1.25, kue=1.6, meluncur=1.25, lift=1.4, pintu=1.35, senapan=1.25, terpojok=1.2, lirik=1.05,
+            byur=1., tertawa=1.9, hujan=1., bawah=1.1, bisa=1.9, lab_timbang=1., lab_kasur=1.1, penampang=1.,
+            napas=1.6, klik=1.4, klikbos=1.45, muncul=1.1, gelas=1.7, ketinggalan=1.4, seluncur=1.35, spiral=1.,
+            polisi=1.15, papan=1.3)
+
+
 def shot(name, start, keys, light='malam', punch=1., mix=.8, **kw):
-    keys = [(k[0], tuple(map(float, k[1])), tuple(map(float, k[2])), *k[3:]) for k in keys]
+    f = JAUH.get(name, 1.)
+    keys = [(k[0], tuple(float(a + (e - a) * f) for e, a in zip(k[1], k[2])), tuple(map(float, k[2])), *k[3:])
+            for k in keys]
+    if name in ('saku', 'bawah', 'bisa', 'napas'):      # tetap di dalam air: tidak menembus dinding, lantai, permukaan
+        keys = [(k[0], (min(2.6, max(-2.6, k[1][0])), min(WY - .7, max(DEEP + (2.6 if name == 'saku' else .6), k[1][1])), k[1][2]), *k[2:])
+                for k in keys]
     keys = _ease(keys, mix=mix, punch=punch)
     keys = [_beyond(keys[1], keys[0]), *keys, _beyond(keys[-2], keys[-1])]
     kw.setdefault('shadow', ((0, 0, -4), 40))
@@ -114,11 +128,12 @@ def build_shots():
   return [
     # 0.0 "Dikepung sepuluh penembak... Bima malah lompat ke kolam renang."  gerak lambat, kamera ikut terjun
     shot('hook', 0, [(0, (-7.2, 1.5, -19.2), (-2.6, 2.7, -15.0), 54, -12),
-                     (1.8, (-5.4, 2.3, -18.4), (-2.0, 2.2, -15.4), 54, 4),
-                     (3.3, (-3.0, 1.0, -18.7), (-1.4, .8, -15.7), 54, 8),
-                     (4.25, (-1.9, -.3, -18.8), (-1.0, -.6, -16.0), 58, 0)], punch=.6),
+                     (1.7, (-5.4, 2.6, -17.9), (-2.0, 2.2, -15.4), 54, 4),
+                     (2.5, (-3.9, 2.2, -18.1), (-1.8, 1.6, -15.5), 54, 6),
+                     (3.3, (-3.0, 1.5, -20.2), (-1.6, .9, -15.7), 54, 8),
+                     (4.25, (-1.8, -.2, -20.4), (-1.0, -.5, -16.0), 58, 0)], punch=.6),
     # 4.25 "Di sakunya: flashdisk berisi semua rahasia Bos Cerutu."  bawah air
-    shot('saku', 4.25, follow(B, 4.25, 9.28, ((.6, 1.6, 3.8), (2.2, 2.2, 3.0)), ((0, .9, 0), (0, 1.6, 0)),
+    shot('saku', 4.25, follow(B, 4.25, 9.28, ((.6, .6, 4.4), (2.0, 2.0, 3.6)), ((0, .7, 0), (0, 1.5, 0)),
                               (58, 40), n=6, bank=(0., 3.)), punch=0),
     # 9.28 "Tiga menit sebelumnya."  gulung balik: naik dari air, terbang ke pesta
     shot('gulung', 9.28, [(9.28, (.8, -3.8, -15.6), (-.7, -3.9, -17.6), 34, 0),
@@ -129,16 +144,16 @@ def build_shots():
     shot('pelayan', 10.9, follow(B, 10.9, 14.3, ((-2.0, 3.0, -4.6), (.2, 3.2, -3.4)), ((0, 2.3, 0), (0, 2.2, 0)),
                                  (44, 40), bank=(-6., 3.)), punch=0),
     # 14.3 "...tangan kiri mencopet saku Bos."  close-up dua jari
-    shot('copet', 14.3, [(14.3, (3.9, 2.1, .9), (1.2, 2.1, 3.5), 44, 4),
-                         (15.3, (3.3, 1.9, 1.3), (1.1, 1.9, 3.4), 32, 0),
-                         (16.4, (3.6, 2.2, 1.0), (1.5, 2.2, 3.8), 44, -3)], punch=0, caption_y=CLOSE),
+    shot('copet', 14.3, [(14.3, (3.9, 2.1, .9), (1.2, 2.0, 3.5), 62, 4),
+                         (15.3, (3.5, 2.0, 1.1), (1.15, 1.9, 3.4), 52, 0),
+                         (16.4, (3.7, 2.2, .9), (1.5, 2.1, 3.8), 60, -3)], punch=0, caption_y=CLOSE),
     # 16.4 "Mulus."  depan rendah, Bima tersenyum
     shot('mulus', 16.4, follow(B, 16.4, 17.4, ((.9, 2.2, 4.2), (.5, 2.3, 3.8)), ((0, 2.4, 0), (0, 2.4, 0)), (40, 36),
                                n=3, bank=(4., 0.)), punch=0, caption_y=CLOSE),
     # 17.4 "Sampai ponselnya bunyi. Nada deringnya..."  dorong ke wajah, musik berhenti
     shot('dering', 17.4, [(17.4, (5.0, 2.8, 9.6), (3.1, 2.5, 6.1), 42, 0),
                           (19.0, (4.6, 2.8, 9.0), (3.1, 2.6, 6.1), 34, 0),
-                          (20.4, (4.3, 2.7, 8.5), (3.1, 2.6, 6.1), 30, -4)], punch=0, caption_y=CLOSE),
+                          (20.4, (4.4, 2.7, 8.8), (3.1, 2.5, 6.1), 36, -4)], punch=0, caption_y=CLOSE),
     # 20.4 "...dangdut."  semua kepala menoleh, Bos menunjuk
     shot('dangdut', 20.4, [(20.4, (-.6, 4.8, -2.8), (3.1, 2.3, 6.1), 48, 6),
                            (21.35, (-.4, 4.6, -2.2), (3.1, 2.4, 6.1), 36, -2)], punch=0),
@@ -153,12 +168,12 @@ def build_shots():
                         (24.5, (2.5, 2.5, 9.7), (4.95, 2.35, 6.4), 42, 0),
                         (25.5, (3.0, 2.8, 9.8), (5.1, 2.6, 7.2), 50, -8)], punch=.5),
     # 25.5 "Bima meluncur di atas meja prasmanan, piring beterbangan."  kamera rendah di depan, mundur
-    shot('meluncur', 25.5, follow(B, 25.5, 28.7, ((-1.8, 1.0, -3.4), (1.6, 1.2, -2.8)), ((0, .9, .6), (0, .9, .4)),
-                                  (54, 50), n=6, bank=(12., -12.))),
+    shot('meluncur', 25.5, follow(B, 25.5, 28.7, ((1.0, 1.4, -3.6), (1.6, 1.2, -2.8)), ((0, .9, .6), (0, .9, .4)),
+                                  (64, 58), n=6, bank=(12., -12.))),
     # 28.7 "Jalan keluar cuma lift."  lari mengejar dari samping
     shot('lift', 28.7, [(28.7, (6.8, 3.2, -6.4), (4.4, 1.6, -3.2), 52, -8),
                         (29.9, (2.6, 3.4, -8.0), (.4, 1.6, -4.8), 50, 4),
-                        (30.96, (-2.0, 2.8, -7.4), (-6.6, 2.0, -4.6), 46, 10)]),
+                        (30.96, (-1.4, 2.8, -7.4), (-6.0, 1.9, -4.6), 52, 8)]),
     # 30.96 "Pintunya terbuka..."  dari belakang bahu Bima ke pintu lift
     shot('pintu', 30.96, [(30.96, (-3.4, 2.4, -3.0), (-7.6, 2.2, -4.5), 46, 0),
                           (32.3, (-4.4, 2.3, -3.6), (-7.6, 2.3, -4.5), 34, 0)], caption_y=.72),
@@ -169,11 +184,11 @@ def build_shots():
     # 35.1 "Bima terpojok di tepi kolam. Tarik napas..."  tumit, lalu papan, lalu wajah ke kamera
     shot('terpojok', 35.1, [(35.1, (1.6, .9, -11.4), (-3.2, 1.7, -14.4), 52, 5),
                             (36.3, (.4, 1.1, -12.2), (-3.4, 1.9, -14.75), 48, -3)], punch=0, caption_y=CLOSE),
-    shot('lirik', 36.3, [(36.3, (-7.6, 2.8, -13.0), (-3.8, 2.6, -15.0), 46, 0),
-                         (37.85, (-7.0, 2.6, -14.6), (-3.4, 2.5, -14.75), 34, 0)], punch=0, caption_y=CLOSE),
+    shot('lirik', 36.3, [(36.3, (-7.4, 2.8, -12.0), (-3.8, 2.1, -15.1), 58, 0),
+                         (37.85, (-7.0, 2.6, -12.7), (-3.6, 2.2, -14.9), 50, 0)], punch=0, caption_y=CLOSE),
     # 37.85 "Byur!"  lebar dari atas, papan ikut jatuh
-    shot('byur', 37.85, [(37.85, (5.4, 5.4, -10.0), (-1.6, 1.0, -15.4), 50, 8),
-                         (39.9, (4.4, 4.2, -11.6), (-1.0, .0, -15.8), 44, -4)]),
+    shot('byur', 37.85, [(37.85, (3.4, 6.2, -9.4), (-1.6, 1.0, -15.4), 50, 8),
+                         (39.9, (3.2, 5.0, -10.8), (-1.0, .0, -15.8), 44, -4)]),
     # 39.9 "Bos tertawa."
     shot('tertawa', 39.9, [(39.9, (-4.0, 1.5, -11.4), (-6.1, 2.5, -9.4), 40, -6),
                            (41.19, (-4.4, 1.3, -11.0), (-6.1, 2.6, -9.4), 32, 4)], caption_y=CLOSE),
@@ -184,7 +199,7 @@ def build_shots():
     # 45.44 "Tapi di bawah, pelurunya melambat. Berputar. Lalu jatuh pelan ke dasar."
     shot('bawah', 45.44, [(45.44, (1.8, -4.4, -15.0), (-.4, -1.6, -17.6), 58, 0),
                           (48.5, (1.4, -4.0, -15.6), (-.5, -2.6, -17.8), 48, -4),
-                          (51.7, FACE + FWD * 2.2 + V(.4, .1, 0), FACE + FWD * .4, 36, 0)], punch=0),
+                          (51.7, FACE + FWD * 3.6 + V(.4, .0, 0), FACE + FWD * .4 + V(0, -.2, 0), 38, 0)], punch=0),
     # 51.7 "Kok bisa?"  peluru berhenti di depan mata, beku
     shot('bisa', 51.7, [(51.7, FACE + FWD * 2.4 + V(.3, .05, 0), FACE + FWD * .5, 34, 0),
                         (52.84, FACE + FWD * 2.0 + V(.25, .05, 0), FACE + FWD * .5, 30, 0)], punch=0,
@@ -212,12 +227,12 @@ def build_shots():
     shot('klikbos', 74.05, [(74.05, (-2.6, 2.6, -7.0), (-6.1, 2.3, -9.4), 46, 0),
                             (74.86, (-3.0, 2.6, -7.3), (-6.1, 2.4, -9.4), 40, 0)], punch=0, caption_y=CLOSE),
     # 74.86 "Bima muncul di ujung kolam, tepat di belakang Bos."
-    shot('muncul', 74.86, [(74.86, (-4.6, 2.8, -16.8), (-3.4, 1.8, -8.4), 56, 0),
+    shot('muncul', 74.86, [(74.86, (-4.6, 2.8, -16.8), (-3.4, 1.8, -8.4), 60, 0),
                            (76.6, (-4.8, 2.7, -15.8), (-4.0, 2.0, -9.2), 50, 0),
-                           (78.3, (-5.0, 2.6, -14.6), (-4.8, 2.4, -10.0), 44, 0)], punch=0),
+                           (78.3, (-5.0, 2.6, -14.8), (-4.8, 2.2, -10.0), 50, 0)], punch=0),
     # 78.3 "Dia jatuhkan sebutir peluru ke gelas Bos."  plink
-    shot('gelas', 78.3, [(78.3, (-2.3, 2.3, -8.4), (-3.5, 1.75, -10.0), 36, 0),
-                         (80.94, (-2.5, 2.1, -8.7), (-3.45, 1.65, -10.0), 28, 0)], punch=0, caption_y=CLOSE),
+    shot('gelas', 78.3, [(78.3, (-2.3, 2.3, -8.4), (-3.7, 1.95, -10.1), 48, 0),
+                         (80.94, (-2.4, 2.2, -8.6), (-3.6, 1.9, -10.05), 47, 0)], punch=0, caption_y=CLOSE),
     # 80.94 "Pelurumu ketinggalan."  dua wajah, cerutu jatuh
     shot('ketinggalan', 80.94, [(80.94, (-1.4, 3.0, -8.8), (-4.9, 2.9, -10.3), 50, 0),
                                 (82.57, (-1.7, 2.9, -9.0), (-4.9, 2.8, -10.4), 44, 0)], punch=0, caption_y=CLOSE),
