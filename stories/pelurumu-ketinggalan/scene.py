@@ -150,7 +150,7 @@ def build_shots():
                            (23.45, (1.4, 5.0, 3.0), (3.3, 2.1, 7.4), 42, 6)]),
     # 23.45 "Menara kue cokelat meledak."
     shot('kue', 23.45, [(23.45, (1.6, 2.4, 10.8), (4.4, 2.0, 7.4), 50, 8),
-                        (24.5, (2.6, 2.4, 9.4), (5.2, 2.4, 5.8), 40, 0),
+                        (24.5, (2.5, 2.5, 9.7), (4.95, 2.35, 6.4), 42, 0),
                         (25.5, (3.0, 2.8, 9.8), (5.1, 2.6, 7.2), 50, -8)], punch=.5),
     # 25.5 "Bima meluncur di atas meja prasmanan, piring beterbangan."  kamera rendah di depan, mundur
     shot('meluncur', 25.5, follow(B, 25.5, 28.7, ((-1.8, 1.0, -3.4), (1.6, 1.2, -2.8)), ((0, .9, .6), (0, .9, .4)),
@@ -190,8 +190,8 @@ def build_shots():
                         (52.84, FACE + FWD * 2.0 + V(.25, .05, 0), FACE + FWD * .5, 30, 0)], punch=0,
          caption_y=CLOSE),
     # 52.84 "Air itu delapan ratus kali lebih padat dari udara."  timbangan
-    shot('lab_timbang', 52.84, [(52.84, STUDIO + V(-2, 6.0, 17.0), STUDIO + V(0, 4.2, -4), 50, -4),
-                                (56.16, STUDIO + V(1.5, 5.6, 15.0), STUDIO + V(0, 4.0, -4), 48, 3)],
+    shot('lab_timbang', 52.84, [(52.84, STUDIO + V(-2, 6.0, 17.0), STUDIO + V(0, 5.4, -4), 50, -4),
+                                (56.16, STUDIO + V(1.5, 5.6, 15.0), STUDIO + V(0, 5.2, -4), 50, 3)],
          light='studio', punch=0, rim=1.0),
     # 56.16 "Peluru yang masuk air kayak mobil nabrak kasur raksasa."
     shot('lab_kasur', 56.16, [(56.16, STUDIO + V(48, 3.6, 14.0), STUDIO + V(40, 1.8, 2.0), 50, 6),
@@ -199,9 +199,9 @@ def build_shots():
                               (59.55, STUDIO + V(46, 4.6, 9.0), STUDIO + V(40, 3.0, -3.6), 54, -4)],
          light='studio', punch=0, rim=1.0),
     # 59.55 "Lucunya... peluru senapan pecah sebelum satu meter. Peluru pistol... sekitar dua meter."  penampang
-    shot('penampang', 59.55, [(59.55, (2.6, -2.6, -16.4), (-3.0, -2.6, -20.4), 64, 0),
-                              (63.8, (2.4, -2.4, -16.8), (-3.0, -2.4, -20.6), 60, 0),
-                              (68.55, (2.6, -2.6, -16.4), (-3.0, -2.8, -20.4), 62, 0)], punch=0),
+    shot('penampang', 59.55, [(59.55, (2.7, -1.6, -16.6), (-3.3, -2.7, -19.8), 66, 0),
+                              (63.8, (2.6, -1.5, -16.8), (-3.3, -2.7, -19.9), 65, 0),
+                              (68.55, (2.5, -1.4, -17.0), (-3.3, -2.7, -20.0), 64, 0)], punch=0),
     # 68.55 "Masalahnya tinggal satu: napas. Sampai..."  pipi menggembung
     shot('napas', 68.55, [(68.55, FACE + FWD * 2.4 + V(-.4, .2, 0), FACE + V(0, -.1, 0), 40, 0),
                           (72.4, FACE + FWD * 1.4 + V(-.2, .1, 0), FACE + V(0, -.1, 0), 34, 0)], punch=0,

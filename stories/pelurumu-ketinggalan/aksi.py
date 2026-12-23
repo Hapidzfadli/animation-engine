@@ -1522,23 +1522,23 @@ def balance(m, t):
     """Timbangan: kubus AIR turun berat, kubus UDARA naik. Lengan miring sampai 'delapan ratus kali'."""
     b = STUDIO + V(0, 0, -4)
     piv = b + up * 6.4
-    tiltb = -.42 * ease(53.1, 54.0, t) + .03 * sin(t * 5) * exp(-(t - 54) * 1.5) * (t > 54)
+    tiltb = .42 * ease(53.1, 54.0, t) + .03 * sin(t * 5) * exp(-(t - 54) * 1.5) * (t > 54)
     R = roll(tiltb)
-    m.box(piv, (9.0, .3, .4), 158, R=R)
+    m.box(piv, (6.6, .3, .4), 158, R=R)
     m.ball(piv, .35, 158)
     for s, k, name in ((-1, 175, 'AIR'), (1, 176, 'UDARA')):
-        end = piv + R @ V(4.3 * s, 0, 0)
+        end = piv + R @ V(3.1 * s, 0, 0)
         pan = end - up * 2.6
         for d in (-1, 1):
             m.rod(end, pan + V(.9 * d, 0, 0), .03, 157, n=5)
         m.shape(pan, [1.2, 1.2, 1.0], [0, .08, .16], 157)
         m.box(pan + up * .95, (1.6, 1.6, 1.6), k)
-        label(m, name, pan + V(0, 2.25, .0), 1.8 if s > 0 else 1.2, .55, 183 if s < 0 else 172, eye3, 0.)
+        label(m, name, pan + V(0, .95, .84), 1.45 if s > 0 else 1.1, .5, 171 if s < 0 else 172, eye3, 0.)
     pop = ease(54.5, 54.8, t)
     if pop > 0:
-        label(m, '×800', piv + V(0, 1.6, 0), 3.0 * pop, 1.1 * pop, 161, eye3, 0.)
-    label(m, '1 m³ air = 1000 kg', b + V(0, .9, 1.2), 4.2, .5, 183, eye3, 0.)
-    label(m, '1 m³ udara = 1,2 kg', b + V(0, .3, 1.2), 4.2, .5, 172, eye3, 0.)
+        label(m, '×800', piv + V(0, 1.7, 0), 3.0 * pop, 1.1 * pop, 161, eye3, 0.)
+    label(m, '1 m³ air = 1000 kg', b + V(0, 11.0, 0), 6.4, .75, 183, eye3, 0.)
+    label(m, '1 m³ udara = 1,2 kg', b + V(0, 9.9, 0), 6.4, .75, 172, eye3, 0.)
 
 
 def car_crash(m, t):
