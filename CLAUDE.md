@@ -9,10 +9,15 @@
 - Sebelum membuat runtime: jalankan `colab usage`, sebutkan saldo ke pengguna, dan minta persetujuan.
 - Setelah hasil diunduh dan diverifikasi: `colab stop`, lalu pastikan `colab usage` menunjukkan `0.00/hr`.
 - Colab tidak punya layar: renderer perlu `backend="egl"` di `gl.create_standalone_context` (`engine/renderer/__init__.py`). Pastikan log menampilkan GPU NVIDIA; kalau muncul `llvmpipe` (CPU), batalkan render.
-- Alur yang sudah terbukti (20 Des 2026, T4 ±1,5 dtk/frame untuk dunia dengan 30 prajurit dan ±270 pinus):
-  1. Paketkan: `tar czf <scratchpad>/ae.tgz --exclude=__pycache__ --exclude=out --exclude=.cache engine colab requirements.txt pyproject.toml stories/<slug>`, lalu tulis `<slug> <kualitas>` ke `job.txt`.
-  2. `colab new -s ae-<slug> --gpu T4`, `colab upload` kedua berkas ke `/content/`, lalu `colab exec -f colab/start.py`.
-  3. Pantau `colab download /content/render.log`; selesai bila ada `RENDER_SELESAI`. Unduh `/content/ae/stories/<slug>/out/<kualitas>.mp4`, `sheet.jpg`, `checks.json`.
+- **Kualitas standar = `preview`** (keluaran 1080×1920, supersampling 1,25×). `final` merender 2160 dengan eksposur dua kali lipat, ±9× lebih lambat, padahal yang diunggah 1080. Pakai `final` hanya bila pengguna meminta 4K.
+- **Runtime standar = T4 high-RAM** (`--gpu T4 --high-mem`, 8 vCPU, 6 proses paralel, ±2,17 unit/jam). Terbukti 23 Des 2026: 88 detik (2.649 frame) selesai ±12 menit, ±0,5–0,7 unit. T4 biasa hanya 2 vCPU, jadi jauh lebih lambat. Bila ditolak 503 (penuh), ulangi tiap ±40 detik; L4 boleh sebagai cadangan.
+- Alur:
+  1. Paketkan: `tar czf <scratchpad>/ae.tgz --exclude=__pycache__ --exclude=out --exclude=.cache engine colab requirements.txt pyproject.toml stories/<slug> <folder sfx yang dipakai cues>`, lalu tulis `<slug> preview` ke `job.txt`. Folder `sfx/` tidak ada di git, jadi harus disebut sendiri.
+  2. `colab new -s ae-<slug> --gpu T4 --high-mem`, `colab upload` kedua berkas ke `/content/`, lalu `colab exec -f colab/start.py`.
+  3. Pantau `colab download /content/render.log` tiap ±30 detik sampai `RENDER_SELESAI`. Berhenti bila sesi hilang (`not found` / `lost`): runtime yang menganggur diputus server dan isinya lenyap.
+  4. Unduh `/content/ae/stories/<slug>/out/preview.mp4` begitu log memuat `<n> frames at 30 fps` (jangan menunggu `check`), uji putar utuh dengan `ffmpeg -f null -`, unduh `checks.json`, baru `colab stop`.
+  5. Kompres untuk unggah (< 100 MB): `ffmpeg -c:v libx264 -preset fast -b:v 8000k -maxrate 12000k -bufsize 16000k -c:a copy -movflags +faststart`.
+- Selesaikan semua perbaikan gambar **sebelum** membuat runtime; jangan memperbaiki adegan sambil runtime menyala.
 - Di Git Bash, set `MSYS_NO_PATHCONV=1`; tanpa itu `/content/...` diubah menjadi path Windows dan upload gagal (500).
 - Skrip `.sh` harus berakhir baris LF; `start.py` membersihkan CRLF sebelum menjalankannya.
 - Jangan unggah `.env` atau kunci API ke Colab. Suara disiapkan lewat konektor sebelum render, Colab hanya menerima `voice.mp3` dan `words.json`.
@@ -37,3 +42,22 @@
 - Catat setiap berkas yang dipakai (nama, sumber, lisensi) di `stories/<slug>/sfx.md`.
 - Minta persetujuan sebelum mengunduh: sebutkan nama berkas, sumber, dan ukurannya.
 - Efek sintetis bawaan engine (`cues`) hanya dipakai jika pustaka tidak punya yang cocok.
+
+## 4. Standar gambar dan kamera (acuan: `stories/pelurumu-ketinggalan`)
+
+- **Label kanal wajib**: `Scene(..., mark='PZClip')`. Engine menggambarnya di kiri atas tiap frame.
+- **Kamera jangan terlalu dekat.** Tokoh tampak setengah badan sampai seluruh badan, supaya tangan, senjata, dan latar ikut terlihat. Wajah penuh hanya untuk puncak emosi (1–2 kali per video), dan kepala tetap utuh di bingkai.
+- Ukuran tokoh: pinggul ±1,36, kepala ±2,85, lebar kepala ±1 satuan. Bidikan setengah badan butuh jarak ±5–7 satuan pada fov 40–50.
+- Atur jarak per bidikan lewat tabel `JAUH` di `scene.py` (1 = seperti ditulis di key). Kalau ada benda di belakang kamera, lebarkan `fov`, jangan dimundurkan.
+- Wajah, papan, dan benda yang sedang diucapkan narasi tidak boleh tertutup tokoh lain, properti, atau subtitle. Geser subtitle dengan `caption_y`.
+- Frame 0–2 detik (hook): wajah tokoh dan bahaya terlihat jelas, tidak ada benda yang menutup layar.
+- Gambar penjelas harus benar secara fakta (contoh: di timbangan, benda yang lebih berat turun) dan labelnya utuh di bingkai.
+- Tokoh yang berputar di tempat: `planted()` memakai arah akhir, bukan arah yang sedang berubah, supaya kaki tidak bergeser. Tubuh berputar bertahap (`lerp_yaw`), tidak dalam satu frame.
+
+## 5. Pemeriksaan sebelum render dan sebelum kirim
+
+1. **Sapuan gambar diam** seluruh video tiap 0,5 detik (tiap 0,1 detik di bagian yang kameranya lewat dekat benda):
+   `xvfb-run -a .venv/bin/python -m engine still stories/<slug> --at $(seq -s' ' 0.2 0.5 <durasi>)`, lalu lihat `out/grid.jpg`. Cari layar gelap/polos, kepala terpotong, kamera di dalam benda, dan kaki saja tanpa tokoh.
+2. `python -m engine check stories/<slug>`: kamera, kaki, rim, dan kepala harus lolos.
+3. Setelah render: lembar kontak dari video asli, `blackdetect`, suara −14 LUFS dengan puncak di bawah −1 dBTP.
+4. Pemeriksaan yang gagal dilaporkan apa adanya ke pengguna, beserta letak dan besarnya.
