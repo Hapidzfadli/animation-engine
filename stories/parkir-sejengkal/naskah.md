@@ -1,6 +1,6 @@
 # Parkir Sejengkal (±60 detik)
 
-Status: naskah disetujui dan suara jadi (64,5 detik, video 66 detik). Animasi di `gerak.py` dan `scene.py`.
+Status: SELESAI dirender 24 Des 2026 (66 detik, 1.980 frame, T4 high-RAM, ±0,28 unit). Animasi di `gerak.py` dan `scene.py`.
 
 Narator: Hary, `eleven_v4`. Tag di dalam kurung siku tidak diucapkan.
 
