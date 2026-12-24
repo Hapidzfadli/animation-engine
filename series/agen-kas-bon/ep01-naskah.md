@@ -1,6 +1,6 @@
 # Episode 1: Tahan Mobil Ini Pakai Apa? Lakban atau Buku Utang?
 
-Status: draf, menunggu persetujuan sebelum suara dibuat. Perkiraan 83 detik.
+Status: disetujui; suara sudah dibuat (78,6 detik). Detik di tabel masih perkiraan.
 
 | Detik | Narasi | Yang tampil |
 |---|---|---|
