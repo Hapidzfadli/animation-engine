@@ -60,7 +60,7 @@ def shot(name, start, keys, light, center=None, scale=22, punch=.8, mix=.6, **kw
     if center is None:
         center = tuple(np.mean([k[2] for k in keys], 0) * V(1, 0, 1))
     out = [_beyond(out[1], out[0]), *out, _beyond(out[-2], out[-1])]
-    kw.setdefault('rim', .35)
+    kw.setdefault('rim', 2.0)
     kw.setdefault('sd', .12)
     kw.setdefault('caption_y', .79)
     return Shot(name, start, out, light=light, shadow=(center, scale), face=1., **kw)

@@ -748,7 +748,7 @@ def animate(m, t):
         bangku(m)
         o = TONTON['Kopi']
         gelas(m, o + V(.05, 2.25 + .1 * sin(t * 3), .6), 1.)
-        tokoh(m, t, KOPI, o, .8, [o + V(-.1, 2.2 + .1 * sin(t * 3), .6), o + V(.7, 1.4, .3)], turn=.2, expression='smile')
+        tokoh(m, t, KOPI, o, .8, [o + V(-.1, 2.2 + .1 * sin(t * 3), .6), o + V(.7, 1.4, .3)], pid=600, turn=.2, expression='smile')
         ayam(m, t, V(-2.2, 0, 8.9), 1.2 + .5 * sin(t * .7))
     elif t < 25.0:
         penonton(m, t)
