@@ -1,6 +1,6 @@
 # Parkir Sejengkal (±60 detik)
 
-Status: menunggu persetujuan naskah. Belum ada suara dan belum dirender.
+Status: naskah disetujui dan suara jadi (64,5 detik, video 66 detik). Animasi di `gerak.py` dan `scene.py`.
 
 Narator: Hary, `eleven_v4`. Tag di dalam kurung siku tidak diucapkan.
 

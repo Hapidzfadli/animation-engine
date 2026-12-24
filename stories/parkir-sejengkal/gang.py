@@ -144,7 +144,7 @@ def world(m):
         m.box(p + up * h / 2, (rng.uniform(7, 14), h, rng.uniform(7, 14)), 168, rng.uniform())
 
 
-def shader(waktu):
+def shader(waktu, lebar=(.35, .35, .35)):
     here = Path(__file__).parent
     g = (here / 'gang.glsl').read_text(encoding='utf-8') + (here / 'portrait.glsl').read_text(encoding='utf-8')
-    return g.replace('@WAKTU@', 'vec3(%.2f,%.2f,%.2f)' % waktu)
+    return g.replace('@WAKTU@', 'vec3(%.2f,%.2f,%.2f)' % waktu).replace('@LEBAR@', 'vec3(%.2f,%.2f,%.2f)' % lebar)

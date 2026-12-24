@@ -2,9 +2,10 @@
 void deform(inout vec3 p, inout vec3 n) {}
 
 #define WAKTU @WAKTU@
+#define LEBAR @LEBAR@
 vec4 waktu() {                                                  // bobot siang, senja, malam, pagi
-    vec3 b = WAKTU;
-    float s = smoothstep(b.x-.35,b.x+.35,sec), m = smoothstep(b.y-.35,b.y+.35,sec), p = smoothstep(b.z-.35,b.z+.35,sec);
+    vec3 b = WAKTU, l = LEBAR;
+    float s = smoothstep(b.x-l.x,b.x+l.x,sec), m = smoothstep(b.y-l.y,b.y+l.y,sec), p = smoothstep(b.z-l.z,b.z+l.z,sec);
     return vec4(1.-s, s*(1.-m), m*(1.-p), p);
 }
 vec3 pilih(vec3 a,vec3 b,vec3 c,vec3 d) {vec4 w=waktu();return a*w.x+b*w.y+c*w.z+d*w.w;}
