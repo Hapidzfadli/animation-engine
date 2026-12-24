@@ -460,7 +460,7 @@ def antrean(m, t, dekat=True):
         m.shape(tangan[0] + V(0, .06, .05), [.1, .2, .22], [0, .1, .2], KREM, n=15)
         m.rod(tangan[1], tangan[1] + V(-.35, -.05, .05), .025, KROM, n=6)
         tokoh(m, t, BAKSO, o, .1, tangan, turn=.2 * sin(t * 2), nod=.06 * k, expression='determined')
-    for i, (s, x, z, k) in enumerate(((OJOL, -3.4, -8.0, 174), (KURIR, -1.7, -8.8, 176), (IBU, .1, -8.2, 234))):
+    for i, (s, x, z, k) in enumerate(((OJOL, -.7, -7.1, 174), (KURIR, -2.05, -8.6, 176), (IBU, .6, -8.6, 234))):
         kl = max(0., sin(t * 8 + 2.1 * i))
         pengendara(m, t, s, V(x, 0, z), .06 * (1 - i), k, i, nod=.1 * kl, turn=.3 * sin(t * 1.6 + 2 * i), lean=.08 + .08 * kl,
                    expression=('determined', 'squint', 'surprised')[i])
