@@ -147,7 +147,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
 
         self.static, self.sun = shadow(4096 * scale)
         self.dynamic, self.sh = shadow(2048 * scale)
-        _set_uniform(self.post, mipOffset=float(scale - 1))
+        _set_uniform(self.post, mipOffset=float(scale - 1), inkLine=float(scene.ink) * size[0] / scale / 1350)
         self.current = None
         for p in (self.model, self.sky, self.post, self.snow):
             _set_uniform(

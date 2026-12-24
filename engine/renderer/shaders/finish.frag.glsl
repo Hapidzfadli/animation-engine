@@ -3,7 +3,7 @@ out vec4 color;
 uniform sampler2D source;
 uniform float focus,blur,weight;
 uniform vec2 texel;
-uniform float mipOffset;
+uniform float mipOffset,inkLine;
 void main(){
     vec4 center=textureLod(source,uv,0.);
     vec3 c=center.rgb;
@@ -33,6 +33,19 @@ void main(){
             occ+=smoothstep(.31,1.84,dz/radius)*(1.-smoothstep(.105,.61,dz));
         }
         c*=1.-vec3(.34,.306,.225)*occ/12.;
+    }
+    // Optional drawn line on every silhouette and crease. 1/depth is linear across a plane,
+    // so flat ground stays clean however far it runs.
+    if(inkLine>0.&&R<.004){
+        vec2 px=texel*exp2(mipOffset)*inkLine;
+        float z=1./max(.02,depth),edge=0.;
+        for(int i=0;i<4;i++){
+            vec2 o=(i==0?vec2(1.,0.):i==1?vec2(0.,1.):i==2?vec2(.7):vec2(.7,-.7))*px;
+            float a=1./max(.02,textureLod(source,uv+o,0.).a),b=1./max(.02,textureLod(source,uv-o,0.).a);
+            edge=max(edge,abs(a+b-2.*z)/max(z,.004));
+        }
+        float k=smoothstep(.006,.02,edge)*(1.-smoothstep(45.,110.,depth))*(1.-smoothstep(.0008,.004,R));
+        c=mix(c,vec3(.055,.03,.085),k*.93);
     }
     vec3 bloom=vec3(0.);
     for(int i=2;i<=7;i++){

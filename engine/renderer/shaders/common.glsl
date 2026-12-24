@@ -36,4 +36,5 @@ vec3 sky(vec3 d){
 }
 
 float sceneSeed=0.;
+vec3 sceneLocal=vec3(0.);
 #scene
