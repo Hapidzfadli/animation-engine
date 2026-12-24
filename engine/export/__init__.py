@@ -14,34 +14,87 @@ def _font(size):
     return font
 
 
-@lru_cache(128)
-def _label(text):
+INK, WHITE, ACCENT = "#130d1c", "#ffffff", "#ffd23a"
+NUMBERS = set(
+    "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas belas puluh seratus ratus ratusan "
+    "seribu ribu ribuan sejuta juta jutaan miliar persen kali setengah".split()
+)
+
+
+def _bare(word):
+    return word.lower().strip("\"'.,!?:;…()")
+
+
+@lru_cache(256)
+def _label(line):
+    """Draw ((text, accented), ...) on one line with closed letter counters."""
     font = _font(240)
-    box = font.getbbox(text, stroke_width=32)
-    tile = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]))
-    ImageDraw.Draw(tile).text(
-        (-box[0], -box[1]), text, font=font, fill="white", stroke_width=32, stroke_fill="#130d1c"
-    )
-    return np.array(tile.crop(tile.getbbox()))
+    pad = 40
+    base = 200 + round(-font.getbbox("H", anchor="ls")[1] / 2)  # capitals sit on the tile centre
+    space = font.getlength(" ") * 1.15
+    width = sum(font.getlength(w) for w, _ in line) + space * (len(line) - 1)
+    tile = Image.new("RGBA", (round(width) + 2 * pad, 400))
+    draw = ImageDraw.Draw(tile)
+    spots, x = [], pad
+    for w, hot in line:
+        spots.append((x, w, hot))
+        x += font.getlength(w) + space
+    for x, w, _ in spots:
+        draw.text((x, base), w, font=font, fill=INK, stroke_width=32, stroke_fill=INK, anchor="ls")
+    # The stroke leaves pinholes inside a, o, e. Fill them so the picture cannot show through.
+    alpha = np.array(tile.getchannel("A"))
+    outer, _ = cv.findContours((alpha > 127).astype("u1"), cv.RETR_EXTERNAL, cv.CHAIN_APPROX_NONE)
+    solid = cv.drawContours(np.zeros_like(alpha), outer, -1, 255, cv.FILLED)
+    tile = Image.composite(Image.new("RGBA", tile.size, INK), tile, Image.fromarray(solid))
+    draw = ImageDraw.Draw(tile)
+    for x, w, hot in spots:
+        draw.text((x, base), w, font=font, fill=ACCENT if hot else WHITE, anchor="ls")
+    # Trim the sides only: a fixed height keeps the baseline still between words.
+    box = tile.getbbox()
+    return np.array(tile.crop((box[0], 0, box[2], tile.height)))
 
 
-def caption(frame, t, words, center=0.685):
-    i = next((i for i in reversed(range(len(words))) if words[i]["s"] <= t + 0.016), -1)
-    if i < 0 or t > words[i]["e"] + 0.3:
+def caption_groups(words, limit=15, span=0.75):
+    """Split words into phrases of one to three, broken at punctuation, pauses and long spans."""
+    groups = []
+    for i, w in enumerate(words):
+        text = w["w"].strip('" ')
+        if groups:
+            g = groups[-1]
+            last = words[g[-1]]
+            size = sum(len(words[k]["w"].strip('" ')) + 1 for k in g) + len(text)
+            if (
+                len(g) < 3
+                and size <= limit
+                and last["w"].strip('" ')[-1:] not in tuple(".,!?:;…")
+                and w["s"] - last["e"] < 0.25
+                and w["s"] - words[g[0]]["s"] < span
+            ):
+                g.append(i)
+                continue
+        groups.append([i])
+    return groups
+
+
+def caption(frame, t, words, center=0.685, accents=()):
+    if not words:
         return
-    word = words[i]["w"].strip('" ')
-    if (
-        i
-        and words[i - 1]["w"].lower() in "the a an on in one to of his your he it are you and so is".split()
-        and words[i]["s"] - words[i - 1]["s"] < 0.3
-    ):
-        if len(word) + len(words[i - 1]["w"]) <= 10:
-            word = words[i - 1]["w"] + " " + word
-    if not word:
+    groups = caption_groups(words)
+    n = next((n for n in reversed(range(len(groups))) if words[groups[n][0]]["s"] <= t + 0.016), -1)
+    if n < 0 or t > words[groups[n][-1]]["e"] + 0.3:
         return
-    im = _label(word)
+    hot = {_bare(a) for a in accents}
+    line = []
+    for i in groups[n]:
+        text = words[i]["w"].strip('" ')
+        bare = _bare(text)
+        if text:
+            line.append((text, bare in hot or bare in NUMBERS or text.endswith("!") or any(c.isdigit() for c in bare)))
+    if not line:
+        return
+    im = _label(tuple(line))
     H, W = frame.shape[:2]
-    dt = t - words[i]["s"]
+    dt = t - words[groups[n][0]]["s"]
     pop = 0.94 + 0.14 * ease(0, 0.044, dt) - 0.08 * ease(0.044, 0.109, dt)
     scale = min(W * 0.00054, W * 0.86 / im.shape[1]) * pop
     w, h = [max(1, round(a * scale)) for a in im.shape[1::-1]]

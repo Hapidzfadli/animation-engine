@@ -157,7 +157,7 @@ def kick(t, times, decay=.09):
 
 # ------------------------------------------------------------------ properti di tubuh
 def shadow(m, p, r=(.62, .3)):
-    m.ball(V(p[0], .012, p[2]), (r[0], .006, r[1]), 193)
+    m.shade(V(p[0], .012, p[2]), r[0], r[1])
 
 
 def sunglasses(m, head, H, gold=False):

@@ -21,6 +21,7 @@ class Scene:
     signs: tuple = ()
     shader: str = ""
     samples: tuple = ()  # (scene seconds, local audio path, linear gain, pan)
+    accents: tuple = ()  # caption words drawn in yellow, besides numbers and words ending in "!"
     mark: str = ""  # channel watermark drawn top left on every frame
 
     def __post_init__(self):

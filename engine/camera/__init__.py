@@ -19,6 +19,7 @@ class Shot:
     rush: tuple = ()
     rim: float = 1.0
     caption_y: float = 0.685
+    face: float = 0.8  # camera-side fill on faces turned away from the key light, 0 disables
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):

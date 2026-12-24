@@ -8,6 +8,10 @@ float v;
 out vec4 color;
 uniform vec3 pads[40];
 uniform int count;
+uniform vec4 shadeAt[32];
+uniform vec2 shadeSize[32];
+uniform int shadeCount;
+uniform float faceFill;
 float bar(vec2 p,vec2 a,vec2 b){
     vec2 d=b-a;
     return length(p-a-d*sat(dot(p-a,d)/dot(d,d)));
@@ -168,6 +172,7 @@ void main(){
         if(k==15)col=vec3(.921,.219,.306);
         if(k<=7){
             if(k==4){
+                vec3 skin=col;
                 #ifdef ACTOR_LIGHTING
                 col=portrait(col,n,V,Q,v);
                 #else
@@ -179,6 +184,12 @@ void main(){
                 col+=vec3(.079,.081,.123)*sat(-n.y)*col;
                 col=mix(col,ink,1.-smoothstep(.042,.104,nv+.034*Q.y));
                 #endif
+                // Lift only the camera-facing part, so the shaded edge still shows volume and rim.
+                vec3 luma=vec3(.2126,.7152,.0722);
+                float ratio=dot(col,luma)/max(.02,dot(skin,luma));
+                float want=mix(.80,.98,smoothstep(.45,.95,nv));
+                vec3 filled=mix(col*want/max(.05,ratio),skin*want*vec3(1.02,1.,.985),.55);
+                col=mix(col,filled,faceFill*step(ratio,want)*smoothstep(.34,.68,nv));
             }else{
                 col*=mix(vec3(.48,.462,.677),vec3(1.16,1.057,.981),smoothstep(-.63,.43,sweep));
                 float stitch=sin(163.*Q.y)*cos(152.*Q.x+44.*Q.z);
@@ -378,6 +389,23 @@ void main(){
             occlusion=max(occlusion,.47*exp(-r*71.)+.32*exp(-r*10.));
         }
         col*=1.-vec3(.98,.891,.61)*occlusion;
+    }
+    if(k>=20&&n.y>.56&&dist<140.){
+        float lightLeft=1.;
+        for(int i=0;i<shadeCount;i++){
+            vec3 d=P-shadeAt[i].xyz;
+            if(abs(d.y)>.25)continue;
+            vec2 q=d.xz/shadeSize[i];
+            float r=dot(q,q);
+            if(r<9.)lightLeft*=1.-shadeAt[i].w*exp(-r*r*.45);
+        }
+        for(int i=0;i<count;i++){   // tight contact right under each sole
+            vec3 a=pads[2*i],d=pads[2*i+1]-a,q=P-a;
+            if(abs(q.y)>.25||dot(q,q)>1.)continue;
+            q-=d*sat(dot(q,d)/max(.001,dot(d,d)));
+            lightLeft*=1.-.6*exp(-dot(q.xz,q.xz)*60.)*step(0.,float(shadeCount)-.5);
+        }
+        col*=mix(vec3(.10,.07,.20),vec3(1.),lightLeft);
     }
     #ifdef SCENE_FINISH
     col=finish(col,k,P,n,dist);  // optional scene hook after fog, for every material including actors

@@ -49,7 +49,7 @@ scene = Scene(length=4.5, fps=30, shots=[shot], world=world, animate=animate,
 
 - `Scene(length, shots, world, animate, cast=(), cues=(), fps=30, audio_start=0, music=1, signs=(), shader="")`. The renderer calls `world(m)` once, then `animate(m,t)` with a fresh mesh at each shutter sample. Add geometry in place. Use fixed seeds and functions of time so seeking works. Shutter samples can fall just outside a shot. `m.eye` and `m.shot` give the current camera position and shot name.
 - Use scene time for every shot, key, effect and cue, including a second shot. Set `audio_start` to the offset in the supplied MP3 and word list. For example, `examples/avalanche` uses 34.6. Local time 1.4 is narration time 36.0. `--shot flight` renders the 261-frame flight alone. The following `freeze` runs through narration time 44.933.
-- `words.json` is a list like `[{"w":"Hi!","s":0.1,"e":0.39}]` in recording seconds, ordered without overlaps. The caption pops at the nearest frame and can pair a short article with its noun. Fredoka Bold is bundled. The mixer pads short recordings and trims longer ones. Set `length` to cover the intended recording.
+- `words.json` is a list like `[{"w":"Hi!","s":0.1,"e":0.39}]` in recording seconds, ordered without overlaps. Captions show phrases of one to three words, split at punctuation, pauses and 15 characters. Numbers, words ending in "!" and words in `Scene(accents=("lift",))` are yellow. Fredoka Bold is bundled. The mixer pads short recordings and trims longer ones. Set `length` to cover the intended recording.
 - Use `python -m engine voices` and `python -m engine voice stories/trail --text script.txt --speed 1.0`. Optional `--voice ID` and `--model NAME` select the voice and model. The default model is `eleven_multilingual_v2`. Use `--audio recording.wav` to transcribe a recording instead. Optional `--text` then supplies spellings in transcript order and must match its word count. These voice commands use ElevenLabs and read `ELEVENLABS_API_KEY` from the environment or `./.env`. The voice command sends the script or recording to the service and replaces the two narration files. Local rendering needs no key.
 - Cue pairs accept `step`, `chime`, `pass`, `ski`, `wind`, `click`, `thump`, `whistle`, `crack` and `rumble`. Set `music=0` for effects and voice alone. Output uses a single raw frame stream, H.264 and 48 kHz stereo AAC.
 - `still` accepts the exact end time for the last frame and writes frame-numbered PNGs and `out/grid.jpg`. `sheet` decodes the video and writes labelled `sheet.jpg` beside it. `draft`, `preview` and `final` write `out/<quality>.mp4` at 540×960, 1080×1920 and 2160×3840. A single-shot render uses the same filename. Scratch audio goes under `.cache` or `ENGINE_CACHE`.
@@ -65,7 +65,7 @@ The mixer uses FFmpeg to decode mono at 48 kHz. Only the narration uses `audio_s
 
 ## Camera and lights
 
-`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1, caption_y=.685)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point. Set `caption_y` between 0.1 and 0.9 to position the caption center as a fraction of frame height from the top. The rim check excludes that same band.
+`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1, caption_y=.685, face=.8)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point. Set `caption_y` between 0.1 and 0.9 to position the caption center as a fraction of frame height from the top. The rim check excludes that same band. `face` fills the camera-facing part of faces turned away from the key light; 0 disables it.
 
 The spline smooths position, direction, focus, lens and bank with a Gaussian of width `sd` seconds. Put extra keys beyond cuts to keep moving through them. `fast=((1,2),)` increases shutter samples over a fast move. `rush=((1.3,1.6),)` uses the highest count. `shadow=(center, half_extent)` sizes the static sun projection. A second map follows the focus. `light` selects `dawn`, `noon`, `dusk`, `night` or `alpine`. The sky and rim follow the lighting. `rim=0` disables the character edge light.
 
@@ -113,6 +113,8 @@ def animate(m, t):
 - Append `(heel,toe)` to `m.soles` for contact shadows on custom rigs. Append `("actor",side,plant_id,heel,toe)` to `m.contacts` only during a plant. Positions must come from the posed rig in world space. Keep the ID unchanged until lift-off.
 
 ## World and effects
+
+Call `m.shade(position, rx, rz)` in `animate` for a soft contact shadow under each standing actor (the nearest 32 are drawn). It darkens upward surfaces within .25 units of the position height. Do not model shadows as dark discs.
 
 Use these builders with a mesh `m`. The tower origin is the top deck and the bridge origin is the middle of the walking surface. Houses return the chimney position.
 
@@ -215,7 +217,7 @@ sheet(movie)
 levels = decode(movie)
 exe = ffmpeg()
 mix(scene, story/"voice.mp3", scene.frames(), out/"mix.wav")
-caption(np.zeros_like(image), 1., words)
+caption(np.zeros_like(image), 1., words, accents=scene.accents)
 ~~~
 
 `engine.voice` provides `bool(key())` for presence, `voices()` for ID/name pairs, `synthesize(story, "Hello!", voice_id, "eleven_multilingual_v2", 1.0)` and `transcribe(story, Path("take.mp3"))`. Never print the key. See the ElevenLabs [timestamped speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps) and [transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) references.

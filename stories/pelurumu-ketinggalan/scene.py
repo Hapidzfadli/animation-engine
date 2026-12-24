@@ -329,4 +329,6 @@ if os.environ.get('DBG_CAM'):                     # kamera debug: "ex,ey,ez,ax,a
                   light=s.light, punch=0) for s in shots]
 
 scene = Scene(length=LENGTH, shots=shots, world=atap.world, animate=animate, cast=CAST, cues=cues,
-              audio_start=0, music=0., mark='PZClip', shader=atap.shader(waktu.GLSL, water_hits()))
+              audio_start=0, music=0., mark='PZClip',
+              accents=('flashdisk', 'dangdut', 'tameng', 'lift', 'senapan', 'kerikil', 'padat', 'kasur', 'hancur', 'pecah',
+                       'napas', 'klik', 'ketinggalan', 'polisi'), shader=atap.shader(waktu.GLSL, water_hits()))

@@ -50,9 +50,15 @@
 - Ukuran tokoh: pinggul ±1,36, kepala ±2,85, lebar kepala ±1 satuan. Bidikan setengah badan butuh jarak ±5–7 satuan pada fov 40–50.
 - Atur jarak per bidikan lewat tabel `JAUH` di `scene.py` (1 = seperti ditulis di key). Kalau ada benda di belakang kamera, lebarkan `fov`, jangan dimundurkan.
 - Wajah, papan, dan benda yang sedang diucapkan narasi tidak boleh tertutup tokoh lain, properti, atau subtitle. Geser subtitle dengan `caption_y`.
-- Frame 0–2 detik (hook): wajah tokoh dan bahaya terlihat jelas, tidak ada benda yang menutup layar.
+- **Hook**: sejak frame 0 wajah tokoh utuh dan bahayanya terlihat; tidak ada papan, properti, atau subtitle yang menutup wajah. Periksa frame 0, 3, 6, 9, 15, 30 satu per satu dalam ukuran besar, bukan di lembar kecil.
 - Gambar penjelas harus benar secara fakta (contoh: di timbangan, benda yang lebih berat turun) dan labelnya utuh di bingkai.
 - Tokoh yang berputar di tempat: `planted()` memakai arah akhir, bukan arah yang sedang berubah, supaya kaki tidak bergeser. Tubuh berputar bertahap (`lerp_yaw`), tidak dalam satu frame.
+- **Subtitle** (otomatis di engine): 1–3 kata per tampilan, lubang huruf terisi, angka dan kata berakhiran "!" kuning. Isi `Scene(accents=(...))` dengan kata kunci cerita, kira-kira satu per kalimat.
+- **Cahaya wajah** (otomatis, `Shot(face=.8)`): wajah tidak boleh abu-abu saat membelakangi cahaya. Turunkan `face` hanya untuk adegan yang sengaja gelap.
+- **Bayangan kaki**: pakai `m.shade(posisi, rx, rz)`, bukan cakram hitam.
+- **Adegan penjelasan** terjadi di dunia cerita dengan tokoh di dalamnya, bukan ruang kosong. Ada yang berubah tiap ±2 detik, dan benda serta labelnya utuh sejak awal bidikan.
+- **Bawah air dan ruang satu warna**: kulit dan baju tetap berwarna beda dari latar, ada cahaya tepi, dan gelembung tidak lewat di depan mata.
+- **Properti dekat kamera** (senjata, makanan, alat) bersudut halus dan punya detail; tidak ada kotak polos.
 
 ## 5. Pemeriksaan sebelum render dan sebelum kirim
 

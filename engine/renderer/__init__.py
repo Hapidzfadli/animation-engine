@@ -178,6 +178,11 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         if soles:
             pads[: 2 * len(soles)] = np.reshape(soles, (-1, 3))
         _set_uniform(self.model, pads=pads, count=len(soles))
+        dots = np.zeros((32, 6), "f4")
+        shades = sorted(m.shades, key=lambda s: np.sum((np.array(s[:3]) - eye) ** 2))[:32]
+        if shades:
+            dots[: len(shades)] = shades
+        _set_uniform(self.model, shadeAt=dots[:, :4], shadeSize=dots[:, 4:], shadeCount=len(shades))
         if geom is not None:
             v, i = geom
             for buf, data in [(self.buf, v), (self.idx, i)]:
@@ -199,6 +204,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             dawn=self.dawn,
             wide=ease(12, 82, focus),
             rimGain=self.current.rim,
+            faceFill=self.current.face,
             **m.uniforms,
         )
         _set_uniform(self.model, palette=_palette(m, self.scene.cast), trace=False)
@@ -274,7 +280,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         )
         frame = cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
 
-        caption(frame, f / self.scene.fps + self.scene.audio_start, self.words, shot.caption_y)
+        caption(frame, f / self.scene.fps + self.scene.audio_start, self.words, shot.caption_y, self.scene.accents)
         if self.scene.mark:
             watermark(frame, self.scene.mark)
         return frame

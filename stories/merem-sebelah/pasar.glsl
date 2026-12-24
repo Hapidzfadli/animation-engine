@@ -221,7 +221,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
         float mk = max(0.,dot(n,normalize(vec3(-.35,.8,-.45))));
         vec3 moon = mix(vec3(.22,.28,.5), vec3(.36,.44,.74), .5+.5*n.y) + vec3(.3,.4,.7)*mk*(.4+.6*direct);
         c = base*(mix(dusk, moon, g) + hangat(pos,n)*mix(.55,1.,g) + kedip(pos,n));
-        if(mat==177) c = base*mix(vec3(.96,.95,.95), vec3(.68,.76,1.), g);  // kelopak = kulit tokoh, tak ikut gelap dunia
+        if(mat==177) c = base*mix(vec3(.96,.95,.95), vec3(.9,.93,1.04), g);  // kelopak = kulit tokoh, tak ikut gelap dunia
         if(mat==167){
             vec3 r = reflect(normalize(pos-eye), n);
             c += mix(vec3(.25,.18,.3), vec3(.03,.04,.08), g)*smoothstep(-.2,.6,r.y);

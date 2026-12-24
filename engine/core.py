@@ -89,7 +89,12 @@ class Mesh:
         self.count = 0
         self.soles = []
         self.contacts = []
+        self.shades = []
         self.materials = []
+
+    def shade(self, p, rx=0.62, rz=0.3, strength=0.85):
+        """Soft contact shadow on upward surfaces around p. rx and rz are its half-widths."""
+        self.shades.append((*p, strength, rx, rz))
 
     def add(self, p, k, c=0, n=None, uv=None, closed=True):
         if n is None:

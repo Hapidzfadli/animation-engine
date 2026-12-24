@@ -150,7 +150,7 @@ def kick(t, times, decay=.09):
 
 
 def shadow(m, p, r=(.62, .3), y=.012):
-    m.ball(V(p[0], y, p[2]), (r[0], .006, r[1]), 193)
+    m.shade(V(p[0], y, p[2]), r[0], r[1])
 
 
 def sunglasses(m, head, H):
