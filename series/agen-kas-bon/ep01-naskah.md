@@ -1,6 +1,6 @@
 # Episode 1: Tahan Mobil Ini Pakai Apa? Lakban atau Buku Utang?
 
-Status: disetujui; suara sudah dibuat (78,6 detik). Detik di tabel masih perkiraan.
+Status: siap render (24 Des 2026). Detik di tabel masih perkiraan; waktu sebenarnya ada di `stories/kas-bon-01-buku-utang/words.json`.
 
 | Detik | Narasi | Yang tampil |
 |---|---|---|

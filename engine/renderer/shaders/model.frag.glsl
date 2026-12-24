@@ -346,6 +346,7 @@ void main(){
                 col*=mix(vec3(.378,.339,.529),vec3(1.17,1.059,.929),(.22+.78*smoothstep(-.15,.62,nl))*sh);
             if(k!=48&&k!=65)col+=.067*grit;
         }
+        sceneSeed=seedValue;
         paint(col,k,P,n,nl,a,grit);
     }
     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));

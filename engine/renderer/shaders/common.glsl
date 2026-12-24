@@ -35,4 +35,5 @@ vec3 sky(vec3 d){
     return col+(1.-storm)*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
 }
 
+float sceneSeed=0.;
 #scene
