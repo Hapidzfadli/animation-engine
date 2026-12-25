@@ -45,6 +45,7 @@
 
 ## 4. Standar gambar dan kamera (acuan: `stories/pelurumu-ketinggalan`)
 
+- **Gaya acuan video baru**: `series/gaya-kartun-tinta.md` (diukur dari 6 video referensi pengguna), contoh penerapan `stories/parkir-sejengkal`. Baca sebelum menulis naskah dan adegan; jalankan daftar periksanya sebelum render. Ambil gayanya saja, dan jangan menaruh video atau cuplikan referensi milik orang lain di repo ini (repo publik).
 - **Label kanal wajib**: `Scene(..., mark='PZClip')`. Engine menggambarnya di kiri atas tiap frame.
 - **Kamera jangan terlalu dekat.** Tokoh tampak setengah badan sampai seluruh badan, supaya tangan, senjata, dan latar ikut terlihat. Wajah penuh hanya untuk puncak emosi (1–2 kali per video), dan kepala tetap utuh di bingkai.
 - Ukuran tokoh: pinggul ±1,36, kepala ±2,85, lebar kepala ±1 satuan. Bidikan setengah badan butuh jarak ±5–7 satuan pada fov 40–50.
