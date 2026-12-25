@@ -6,31 +6,52 @@ pergantian gambar besar (potongan keras, kibasan kamera, atau ledakan cahaya; bu
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
 
+LANGKAH = 3  # satu contoh tiap 3 frame
 
-def ukur(f):
-    S=[];V=[];cuts=[];flow=[];p=None;pg=None;i=0;hue=np.zeros(180)
-    while 1:
-        ok,x=c.read()
-        if not ok:break
-        if i%3==0:
-            s=cv2.resize(x,(90,160),interpolation=3);h=cv2.cvtColor(s,40)
-            S.append(h[...,1].mean()/2.55);V.append(h[...,2].mean()/2.55)
-            g=cv2.cvtColor(s,6);H1=cv2.calcHist([h],[0,2],None,[24,8],[0,180,0,256]);H1/=H1.sum()
-            if p is not None:
-                d=np.abs(H1-p).sum()/2; q=np.abs(g.astype(float)-pg).mean()
-                if d>.45 and q>30: cuts.append(round(i/fps,1))
+
+def ukur(berkas):
+    video = cv2.VideoCapture(berkas)
+    if not video.isOpened():
+        print(berkas, 'tidak bisa dibuka')
+        return
+    fps, lebar, tinggi = video.get(cv2.CAP_PROP_FPS), int(video.get(3)), int(video.get(4))
+    saturasi, terang, gerak, ganti = [], [], [], []
+    warna0 = abu0 = None
+    i = 0
+    while True:
+        ada, frame = video.read()
+        if not ada:
+            break
+        if i % LANGKAH == 0:
+            kecil = cv2.resize(frame, (90, 160), interpolation=cv2.INTER_AREA)
+            hsv = cv2.cvtColor(kecil, cv2.COLOR_BGR2HSV)
+            abu = cv2.cvtColor(kecil, cv2.COLOR_BGR2GRAY)
+            saturasi.append(hsv[..., 1].mean() / 2.55)
+            terang.append(hsv[..., 2].mean() / 2.55)
+            warna = cv2.calcHist([hsv], [0, 2], None, [24, 8], [0, 180, 0, 256])
+            warna /= warna.sum()
+            if warna0 is not None:
+                beda_warna = np.abs(warna - warna0).sum() / 2
+                beda_gambar = np.abs(abu.astype(float) - abu0).mean()
+                if beda_warna > .45 and beda_gambar > 30:
+                    ganti.append(round(i / fps, 1))
                 else:
-                    fl=cv2.calcOpticalFlowFarneback(pg,g,None,.5,3,15,2,5,1.2,0);flow.append(np.median(np.hypot(fl[...,0],fl[...,1]))/90*100*fps/3)
-            p,pg=H1,g
-        i+=1
-    a=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f,'-af','ebur128','-vn','-f','null','-'],capture_output=True,text=True).stderr
-    l=re.findall(r'I:\s+(-[\d.]+) LUFS',a)
-    print(n,f'{W}x{H} {fps:.0f}fps {N/fps:.1f}s sat {np.mean(S):.0f} terang {np.mean(V):.0f} gerak-median {np.median(flow):.0f}%lebar/dtk diam(<2) {100*np.mean(np.array(flow)<2):.0f}% LUFS {l[-1]} potong {cuts}')
+                    alir = cv2.calcOpticalFlowFarneback(abu0, abu, None, .5, 3, 15, 2, 5, 1.2, 0)
+                    gerak.append(np.median(np.hypot(alir[..., 0], alir[..., 1])) / 90 * 100 * fps / LANGKAH)
+            warna0, abu0 = warna, abu
+        i += 1
+    log = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', berkas, '-af', 'ebur128', '-vn', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    lufs = re.findall(r'I:\s+(-[\d.]+) LUFS', log)
+    print(f'{Path(berkas).name}: {lebar}x{tinggi} {fps:.0f} fps, {i / fps:.1f} dtk, saturasi {np.mean(saturasi):.0f}%, '
+          f'terang {np.mean(terang):.0f}%, gerak {np.median(gerak):.0f}, hampir diam {100 * np.mean(np.array(gerak) < 2):.0f}%, '
+          f'{lufs[-1] if lufs else "tanpa suara"} LUFS, pergantian besar {ganti}')
 
 
-for f in sys.argv[1:]:
-    ukur(f)
+for berkas in sys.argv[1:]:
+    ukur(berkas)
