@@ -4,6 +4,8 @@ import numpy as np
 P, G, L = 'sfx/gen/parkir/', 'sfx/gen/peti/', 'sfx/gen/lift/'
 out = [(0., G + 'musik.wav', 1.), (0., G + 'cebur.wav', .6), (.17, G + 'caplok.wav', .9), (.3, G + 'geram.wav', .5), (1.0, G + 'cebur.wav', .55), (1.33, G + 'caplok.wav', .85), (1.9, 'pass'),
        (2.0, G + 'geram.wav', .75), (2.7, G + 'geram.wav', .6), (3.44, G + 'caplok.wav', 1.), (3.55, 'pass'), (4.2, 'pass'), (4.8, 'pass'), (5.5, G + 'tali.wav', .3), (6.35, P + 'boing2.wav', .35), (6.6, 'pass')]
+out += [(a, G + 'guntur.wav', v) for a, v in ((.2, .5), (1.36, .4), (3.45, .55), (14.68, .4), (27.58, .4), (47.45, .5), (51., .5), (52.68, .35), (63.5, .5))]
+out += [(a, G + 'dentum.wav', v) for a, v in ((3.45, .8), (20.72, .8), (21.7, .55), (27.58, .8), (40.85, .7), (55.6, .7), (56.58, .8))]
 for a in (8.12, 8.32, 8.56):
     out += [(a, P + 'gedebuk.wav', .8), (a + .02, G + 'buka.wav', .35)]
 out += [(8.75, 'pass'), (9.9, G + 'buka.wav', .7), (9.95, G + 'koin.wav', .8), (10.72, G + 'buka.wav', .7), (10.78, P + 'kotek.wav', .6), (11.35, G + 'buka.wav', .7), (11.4, P + 'kotek.wav', .6), (12.05, G + 'buka.wav', .6),

@@ -442,8 +442,21 @@ def pembuka(m, q):
 SUMBU = V(0, 0, 0)
 
 
+RNG = np.random.default_rng(21)
+BARA = np.column_stack([RNG.uniform(-9, 9, 90), RNG.uniform(0, 9, 90), RNG.uniform(-6, 20, 90), RNG.uniform(.5, 1.4, 90), RNG.uniform(0, 6.28, 90), RNG.uniform(.022, .05, 90)])
+
+
+def bara(m, t):
+    """Bara api dan debu emas naik pelan; di gudang ikut pindah tempat."""
+    o = SC if m.shot in GUDANG else V(0, 0, 0)
+    for j, (x, y, z, v, f, r) in enumerate(BARA):
+        p = V(x + .5 * sin(t * v + f), (y + t * v) % 9 + .2, z + .4 * cos(t * v * .8 + f))
+        m.ball(o + p, V(1, 1.5, 1) * r * (.75 + .25 * sin(t * 9 * v + f)), 178 if j % 3 else 195, n=6, m=4)
+
+
 def animate(m, t):
     s = m.shot
+    bara(m, t if t < 32 or s not in AWAL else t - LENGTH)
     if s in AWAL:
         return pembuka(m, t if t < 32 else t - LENGTH)
     if s in GUDANG:

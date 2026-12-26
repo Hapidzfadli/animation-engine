@@ -193,6 +193,21 @@ def ayam_ramai(d=2.4):
     return x
 
 
+def guntur(d=2.6):
+    t = t_(d)
+    n = rng.normal(size=len(t))
+    retak = bp(n, 900, 6000) * np.exp(-t * 16)
+    gemuruh = lp(n, 170) * (np.exp(-t * 1.7) * (.7 + .3 * np.sin(2 * np.pi * 3.1 * t + 2 * np.sin(5 * t))))
+    x = retak / np.abs(retak).max() * .55 + gemuruh / np.abs(gemuruh).max() * .8
+    return x * np.minimum(1, t / .004) * np.minimum(1, (d - t) / .3)
+
+
+def dentum():
+    """Dentum sinema rendah untuk ketukan tegang."""
+    t = t_(1.6)
+    return np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-t * 14)) / SR) * np.exp(-t * 3.2) * np.minimum(1, t / .004) * .95
+
+
 def tali():
     t = t_(.5)
     return (np.sin(2 * np.pi * np.cumsum(300 - 380 * t) / SR) * np.exp(-t * 6) * .5 + bp(rng.normal(size=len(t)), 500, 2500) * np.exp(-t * 9) * .3)
@@ -202,5 +217,5 @@ if __name__ == '__main__':
     W = M.write
     W('musik.wav', music() * .55)
     for n, x in dict(rol=rol(.75), kretek=kretek(), buka=buka_(), koin=koin(), cebur=cebur(), caplok=caplok(), geram=geram(), kertas=kertas(), ayamramai=ayam_ramai(),
-                     derap=P.ramai(2.6), sorak=P.ramai(1.8, True), tali=tali()).items():
+                     derap=P.ramai(2.6), sorak=P.ramai(1.8, True), tali=tali(), guntur=guntur(), dentum=dentum()).items():
         W(n + '.wav', x if x.ndim == 2 else st(x))

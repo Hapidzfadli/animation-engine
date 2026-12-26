@@ -39,7 +39,22 @@ vec3 langit(vec3 d) {
     c += w.z*step(.988,hash(st))*.5*smoothstep(.15,.4,h);
     return c;
 }
-#define sky langit
+@DRAMA@
+vec3 langitDrama(vec3 d) {
+    sorot(); vec3 kb,c=langit(d); suar(eye+d*60.,-d,eye,d,60.,kb);
+    c*=mix(vec3(1.),vec3(.62,.55,.78),gelap/.6);
+    // Petir bercabang di langit.
+    float s=petir(), az=atan(d.x,-d.z), h=max(0.,d.y), id=floor(sec*1.7), g=9.;
+    for(int i=0;i<3;i++) {                                       // batang utama dan dua cabang bersudut tajam
+        float f=float(i), y=h*(13.+5.*f), a0=hash(vec2(floor(y),id+f)), a1=hash(vec2(floor(y)+1.,id+f));
+        float x=-.62+.5*hash(vec2(id,3.))+f*.34*(hash(vec2(id,f))-.2)*(1.4-h)+.15*(mix(a0,a1,fract(y))-.5);
+        g=min(g,abs(az-x)*(1.+.7*f));
+    }
+    c+=s*(vec3(.35,.4,.75)*.55+vec3(1.6,1.7,2.4)*(smoothstep(.014,.004,g)+.3*exp(-g*22.))*smoothstep(.08,.2,h));
+    c+=berkas(eye,d,34.)*gelap*.05+kb;
+    return sinema(c,eye+d*60.,.3);
+}
+#define sky langitDrama
 const vec3 LAMPU[6] = vec3[6](vec3(-11.,5.6,-5.),vec3(-11.,5.6,5.),vec3(-11.,5.6,15.),vec3(11.,5.6,-5.),vec3(11.,5.6,5.),vec3(11.,5.6,15.));
 const vec3 LENTERA[5] = vec3[5](vec3(91.,11.5,3.),vec3(109.,11.5,3.),vec3(100.,14.,-9.),vec3(89.,15.7,-15.),vec3(111.,15.7,-15.));
 vec3 sinarLampu(vec3 p, vec3 n) {
@@ -287,6 +302,6 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit) {
 
 #define SCENE_FINISH
 vec3 finish(vec3 col,int k,vec3 p,vec3 n,float dist) {
-    if(k==8) return vec3(.035,.025,.05)+sinarLampu(p,n)*.03;
-    return col;
+    if(k==8) col = vec3(.035,.025,.05)+sinarLampu(p,n)*.03;
+    return dramatis(col,k,p,n,k>=80&&menyala(k));
 }

@@ -428,4 +428,5 @@ def shader(mood):
     here = Path(__file__).parent
     g = (here / 'peti.glsl').read_text(encoding='utf-8') + (here / 'portrait.glsl').read_text(encoding='utf-8')
     w = ''.join('    float %s = %s;\n' % (n, '+'.join('kotak(%.3f,%.3f,%.3f)' % x for x in v) or '0.') for n, v in zip('smp', mood))
-    return g.replace('@WAKTU@', w.rstrip())
+    import drama
+    return g.replace('@WAKTU@', w.rstrip()).replace('@DRAMA@', drama.glsl())
