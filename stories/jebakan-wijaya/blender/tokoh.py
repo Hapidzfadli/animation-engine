@@ -42,7 +42,7 @@ def jawa(H,T,U,seed=0,raja=False):
     emas=logam((.95,.60,.20),.26,150); emash=logam((1.,.66,.24),.18); bt=kain((.13,.045,.022),(.75,.46,.14),.42 if raja else .52,motif=True); mer=kain((.38,.025,.02),(.8,.5,.15),.62)
     o.baju('helper-skirt',lambda p:(.33 if raja else .47)<p[2]<1.02,lambda p:.012+.03*pipi(1.-p[2],0,.6),bt,.005,2)
     o.baju('helper-skirt',lambda p:.60<p[2]<1.03 and p[0]>-.03,lambda p:.032+.04*pipi(1.-p[2],0,.45),mer,.005,2)
-    s=bubut([(.150,.965),(.166,.97),(.172,1.0),(.166,1.035),(.150,1.04)],emas if raja else mer_(mer),64,None,(1.02,.92)); s.location=(0,-.01,0); o.tempel(s,'spine05')
+    s=bubut([(.150,.965),(.166,.97),(.172,1.0),(.166,1.035),(.150,1.04),(.112,1.030)],emas if raja else mer_(mer),64,None,(1.02,.92)); s.location=(0,-.01,0); o.tempel(s,'spine05')
     if raja: o.tempel(bulat((0,-.172,1.0),.042,emas,(1.2,.4,1)),'spine05'); o.tempel(bulat((0,-.189,1.0),.016,polos((.5,.0,.02),.06),(1,.6,1)),'spine05')
     zt=o.P[o_badan(o)][:,2].max(); hy=float(np.mean([q[1] for q in o.P[o_badan(o)] if q[2]>zt-.06]))+.005
     def gelang(tl,t,rad,m,w=.02,batu=False):
@@ -73,9 +73,10 @@ def jawa(H,T,U,seed=0,raja=False):
             t=[]
             for k in range(19):
                 a=math.radians(-90+180*k/18); x=l*math.sin(a); z=1.44-dz*math.cos(a)**.8; t.append((x,dada(x,z)-rr*.7,z))
+            q=t[0]; t=[(-.030,.062,1.492),(-.066,.030,1.488),(-l*.93,-.012+.0*w,1.468)]+t[1:-1]+[(l*.93,-.012,1.468),(.066,.030,1.488),(.030,.062,1.492)]
             o.tempel(pipa(t,rr,emas),'spine01')
         z=1.235; y=dada(0,z); o.tempel(bulat((0,y-.008,z),.04,emas,(1.15,.3,1.)),'spine01'); o.tempel(bulat((0,y-.021,z),.014,polos((.4,0,.01),.05),(1,.5,1)),'spine01')
     else:
         ik=kain(r.choice(((.33,.03,.02),(.06,.05,.05),(.30,.16,.04)))); m=bubut([(.106,zt-.10),(.114,zt-.095),(.116,zt-.075),(.112,zt-.05),(.1,zt-.045)],ik,48,lambda a,i:1+.02*math.sin(a*9+i),(.92,1.05)); m.location=(0,hy,0); o.tempel(m,'head')
-    o.kumis(polos((.012,.008,.006),.5),True,0. if raja else r.choice((0,.25,0)),n=170 if raja else 380,seed=seed); o.alis(polos((.010,.007,.006),.5),1.2,.8 if raja else .5,seed=seed); return o
+    o.kumis(polos((.012,.008,.006),.5),True,0. if raja else r.choice((0,.25,0)),n=260 if raja else 380,seed=seed,panjang=.62 if raja else 1.); o.alis(polos((.010,.007,.006),.5),1.2,.8 if raja else .5,seed=seed); return o
 def mer_(m): return m

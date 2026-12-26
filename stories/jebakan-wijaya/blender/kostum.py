@@ -162,14 +162,16 @@ class Orang:
                     p=s.rig.pose.bones[f'finger{f}-{k}.{x}']; p.rotation_mode='XYZ'; p.rotation_euler[0]=genggam*(1.25 if k>1 else .9)
     def titik_wajah(s,x,z):
         """Titik permukaan wajah pada (x, z) dari depan."""
-        w=s.P; di=s._muka if hasattr(s,'_muka') else None
-        if di is None: di=s._muka=np.array([v.index for v in s.b.data.vertices if any(g.group==s.grup['body'] for g in v.groups)])
-        q=w[di]; d=(q[:,0]-x)**2+(q[:,2]-z)**2; k=np.argsort(d+ (q[:,1]>s.tulang['head'][0][1])*9)[:4]; ww=1/(d[k]+1e-6); return V((x,float((q[k,1]*ww).sum()/ww.sum()),z))
-    def kumis(s,m,kumis=True,janggut=0.,bawah=None,n=900,seed=1):
+        if not hasattr(s,'_muka'):
+            from mathutils.bvhtree import BVHTree
+            gb=s.grup['body']; s._muka=np.array([v.index for v in s.b.data.vertices if any(g.group==gb for g in v.groups)]); di=set(s._muka.tolist())
+            s._bvh=BVHTree.FromPolygons([tuple(p) for p in s.P],[tuple(p.vertices) for p in s.b.data.polygons if all(k in di for k in p.vertices)])
+        h=s._bvh.ray_cast(V((x,-1.,z)),V((0,1,0)))[0]; return h if h else V((x,-.13,z))
+    def kumis(s,m,kumis=True,janggut=0.,bawah=None,n=900,seed=1,panjang=1.):
         rng=random.Random(seed); j=s.tulang['jaw']; mu=s.mulut; A=[]
         if kumis:
             for i in range(n):
-                sx=rng.choice((-1,1)); u=rng.random()**.8; x=sx*(.003+.021*u); z=mu+.0125-.005*u**2+rng.uniform(-.0035,.0035); p=s.titik_wajah(x,z); l=rng.uniform(.6,1.)*(.007+.019*u); d=V((sx*(.5+.5*u),-.32,-.62-.2*u)).normalized(); A.append([p+V((0,.0015,0)),p+d*l*.5+V((0,-.002,0)),p+d*l+V((0,0,-l*.25))])
+                sx=rng.choice((-1,1)); u=rng.random()**.8; x=sx*(.003+.021*u); z=mu+.0125-.005*u**2+rng.uniform(-.0035,.0035); p=s.titik_wajah(x,z); l=rng.uniform(.6,1.)*(.006+.017*u)*panjang; d=V((sx*(.5+.5*u),-.32,-.62-.2*u)).normalized(); A.append([p+V((0,.0015,0)),p+d*l*.5+V((0,-.002,0)),p+d*l+V((0,0,-l*.25))])
         for i in range(int(n*janggut*1.6)):
             u=rng.uniform(-1,1); x=.02*u; z=mu-.024-rng.random()*.022; p=s.titik_wajah(x,z); l=rng.uniform(.5,1.)*(.03+.055*janggut)*(1-.5*abs(u)); A.append([p+V((0,.001,0)),p+V((x*.15,-.012,-l*.45)),p+V((-x*.35,-.008,-l))])
         o=rambut(A,m); s.tempel(o,'head'); return o
@@ -177,7 +179,7 @@ class Orang:
         rng=random.Random(seed); e=s.tulang['eye.L'][1]; A=[]
         for sx in (-1,1):
             for i in range(n):
-                u=rng.random(); x=sx*(.011+.040*u); z=e.z+.0165+.0075*math.sin(min(1,u*1.35)*1.9)-turun*(1-u)*.006+rng.uniform(-1,1)*.0032*tebal*(1-.65*u); p=s.titik_wajah(x,z); l=rng.uniform(.006,.010); A.append([p+V((0,-.0004,0)),p+V((sx*l*.55,-.0026,l*(.35-.45*u))),p+V((sx*l,-.0016,l*(.2-.6*u)))])
+                u=rng.random(); x=sx*(.011+.040*u); z=e.z+.0165+.0075*math.sin(min(1,u*1.35)*1.9)-turun*(1-u)*.006+rng.uniform(-1,1)*.0032*tebal*(1-.65*u); p=s.titik_wajah(x,z); l=rng.uniform(.006,.010); A.append([p+V((0,.0004,0)),p+V((sx*l*.55,-.0014,l*(.35-.45*u))),p+V((sx*l,-.0006,l*(.2-.6*u)))])
         o=rambut(A,m,.00035); s.tempel(o,'head'); return o
     @property
     def mulut(s): return s.tulang['oris05'][1].z*.5+s.tulang['oris01'][1].z*.5 if 'oris05' in s.tulang else s.tulang['jaw'][1].z

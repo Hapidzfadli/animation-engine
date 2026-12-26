@@ -55,9 +55,16 @@ def hutan(seed=1,jalur=1.7,kosong=lambda x,y:False):
     pakis=ambil_pilih('fern_02',lambda n:True); s2=ambil_pilih('shrub_02',lambda n:n.endswith('LOD2') or 'LOD' not in n); s4=ambil_pilih('shrub_04',lambda n:n.endswith('LOD2') or 'LOD' not in n); rm=ambil_pilih('grass_medium_01',lambda n:n.endswith('LOD1')); ak=ambil_pilih('root_cluster_01',lambda n:True); bl=ambil_pilih('rock_moss_set_01',lambda n:'_rock0' in n); jt=ambil_pilih('tree_small_02',lambda n:n.endswith('LOD1') or 'LOD' not in n)
     print({k:[(o.name,len(o.data.polygons),[round(q,1) for q in o.dimensions]) for o in v][:4] for k,v in dict(s2=s2,s4=s4,rm=rm,ak=ak,bl=bl,jt=jt).items()})
     K=lambda l:[q for q in l if not kosong(*q)]
-    tebar(pakis,K(tt(130,jalur*.75,7,-3,22)),r,(1.,2.3)); tebar(s2,K(tt(34,jalur+.2,9,-1,28)),r,(.9,1.9)); tebar(s4,K(tt(30,jalur+.1,9,-1,28)),r,(.9,1.9)); tebar(rm,K(tt(160,.5,6,-3,16)),r,(.8,1.8)); tebar(ak,[(x*.96,y-.3) for x,y in ps[:14]],r,(.8,1.3)); tebar(bl,K(tt(6,jalur,5,0,14)),r,(.6,1.3))
+    tebar(pakis,K(tt(130,jalur*.75,7,-3,22)),r,(1.,2.3)); tebar(s2,K(tt(34,jalur+.2,9,-1,28)),r,(.9,1.9)); tebar(s4,K(tt(30,jalur+.1,9,-1,28)),r,(.9,1.9)); tebar(rm,K(tt(160,.5,6,-3,16)),r,(.8,1.8)); tebar(ak,[(x*.96,y-.3) for x,y in ps[:14]],r,(.8,1.3)); tebar(bl,K(tt(7,jalur+1.9,7,1,16)),r,(.6,1.2))
     for _ in range(150):                                              # kanopi daun menggantung
         x,y=r.uniform(-9,9),r.uniform(1.2,22); o=bpy.data.objects.new('d',r.choice(s2).data); bpy.context.scene.collection.objects.link(o); q=r.uniform(1.3,2.9); o.scale=(q,)*3; o.location=(x,y,r.uniform(3.4,7.5)+.12*y+max(0,1.2-abs(x))*1.0); o.rotation_euler=(r.uniform(2.2,4.0),r.uniform(-.6,.6),r.uniform(0,6.28))
+    # serasah daun kering di tanah
+    from kostum import mat
+    for w in ((.16,.085,.03),(.10,.045,.02),(.13,.12,.035)):
+        m,N_,L_,b_=mat('serasah'); b_.inputs['Base Color'].default_value=(*w,1); b_.inputs['Roughness'].default_value=.6; v=[];f=[]
+        for _ in range(1500):
+            x,y=r.gauss(0,2.6),r.uniform(-2.5,15); E_=Euler((r.gauss(0,.35),r.gauss(0,.35),r.uniform(0,6.28))).to_matrix(); q=r.uniform(.018,.045); i=len(v); v+=[V((x,y,tinggi(x,y)+.012))+E_@(V(d)*q) for d in ((0,-1.5,.1),(.45,-.5,.16),(.42,.6,.12),(0,1.5,.2),(-.42,.6,.12),(-.45,-.5,.16),(0,0,0))]; f+=[(i+a,i+c,i+6) for a,c in ((0,1),(1,2),(2,3),(3,4),(4,5),(5,0))]
+        me=bpy.data.meshes.new('serasah'); me.from_pydata([tuple(q) for q in v],[],f); me.materials.append(m); o=bpy.data.objects.new('serasah',me); bpy.context.scene.collection.objects.link(o)
     for _ in range(12): sulur(r,r.uniform(-7,7),r.uniform(1,18),r.uniform(3.2,6.5),kb)
 def kabut(warna,mulai,panjang,pow_=1.,cahaya=None):
     """Kabut jarak + pendar cahaya di komposit."""
@@ -66,7 +73,7 @@ def kabut(warna,mulai,panjang,pow_=1.,cahaya=None):
     p=N.new('ShaderNodeMath'); p.operation='POWER'; p.inputs[1].default_value=pow_; L.new(rl.outputs['Mist'],p.inputs[0]); q=N.new('ShaderNodeMath'); q.operation='MULTIPLY'; q.inputs[1].default_value=.93; L.new(p.outputs[0],q.inputs[0])
     m=N.new('ShaderNodeMix'); m.data_type='RGBA'; L.new(q.outputs[0],m.inputs['Factor']); L.new(rl.outputs['Image'],m.inputs['A']); m.inputs['B'].default_value=(*warna,1)
     gl=N.new('CompositorNodeGlare'); 
-    try: gl.inputs['Type'].default_value='Bloom'; gl.inputs['Threshold'].default_value=1.; gl.inputs['Strength'].default_value=.35; gl.inputs['Size'].default_value=.6
+    try: gl.inputs['Type'].default_value='Bloom'; gl.inputs['Threshold'].default_value=1.6; gl.inputs['Strength'].default_value=.35; gl.inputs['Size'].default_value=.6
     except Exception as e: print('glare',e)
     L.new(m.outputs['Result'],gl.inputs['Image']); L.new(gl.outputs[0],g.inputs[0])
 def tokoh(f,n,pos,arah=0.):

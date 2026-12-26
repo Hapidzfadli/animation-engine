@@ -2,7 +2,7 @@ from dasar import *
 import random
 def nodes(m):
     m.use_nodes=True; return m.node_tree.nodes,m.node_tree.links
-def laut(t,skala=3.2,ukuran=90,n=3,res=18,gelap=(.004,.03,.045),keruh=(.02,.16,.17)):
+def laut(t,skala=3.2,ukuran=90,n=3,res=18,gelap=(.004,.03,.045),keruh=(.02,.16,.17),pusat=None):
     bpy.ops.mesh.primitive_plane_add(); o=bpy.context.object; md=o.modifiers.new('o','OCEAN'); md.geometry_mode='GENERATE'; md.repeat_x=md.repeat_y=n; md.spatial_size=ukuran; md.resolution=md.viewport_resolution=res
     md.wave_scale=skala; md.choppiness=1.35; md.wind_velocity=17; md.wave_scale_min=.02; md.time=t; md.use_normals=False; md.use_foam=True; md.foam_layer_name='foam'; md.foam_coverage=.12; md.random_seed=4; md.wave_alignment=.35; md.wave_direction=.5
     o.location=(-ukuran*n/2*0,0,0); bpy.ops.object.shade_smooth()
@@ -12,6 +12,10 @@ def laut(t,skala=3.2,ukuran=90,n=3,res=18,gelap=(.004,.03,.045),keruh=(.02,.16,.
     c=N.new('ShaderNodeMix'); c.data_type='RGBA'; c.inputs['A'].default_value=(*gelap,1); c.inputs['B'].default_value=(*keruh,1); L.new(r.outputs[0],c.inputs['Factor'])
     z=N.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=1.6; z.inputs['Detail'].default_value=9; z.inputs['Roughness'].default_value=.72; L.new(g.outputs['Position'],z.inputs['Vector'])
     k=N.new('ShaderNodeMath'); k.operation='MULTIPLY_ADD'; k.inputs[1].default_value=1.0; L.new(a.outputs['Fac'],k.inputs[0]); q=N.new('ShaderNodeMath'); q.operation='SUBTRACT'; q.inputs[1].default_value=.62; L.new(z.outputs['Fac'],q.inputs[0]); L.new(q.outputs[0],k.inputs[2])
+    # buih di sekeliling lambung (elips mengikuti objek 'pusat')
+    if pusat is not None:
+        tc=N.new('ShaderNodeTexCoord'); tc.object=pusat; sp=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sp.inputs[0]); Z=lambda op,p,q=0.:(lambda n:(setattr(n,'operation',op),[L.new(v,n.inputs[i]) if not isinstance(v,(int,float)) else setattr(n.inputs[i],'default_value',v) for i,v in enumerate((p,q))],n.outputs[0])[-1])(N.new('ShaderNodeMath'))
+        yy=Z('MULTIPLY',Z('ADD',sp.outputs[1],-1.),1/18.); xx=Z('MULTIPLY',sp.outputs[0],1/5.6); rr=Z('SQRT',Z('ADD',Z('MULTIPLY',xx,xx),Z('MULTIPLY',yy,yy))); mk=Z('MAXIMUM',Z('SUBTRACT',1.22,rr),0.); mk=Z('MINIMUM',Z('MULTIPLY',mk,1.3),.36); kk=k.outputs[0]; k=N.new('ShaderNodeMath'); k.operation='ADD'; L.new(kk,k.inputs[0]); L.new(mk,k.inputs[1])
     f=N.new('ShaderNodeMapRange'); f.inputs[1].default_value=.12; f.inputs[2].default_value=.55; L.new(k.outputs[0],f.inputs[0])
     d=N.new('ShaderNodeMix'); d.data_type='RGBA'; d.inputs['B'].default_value=(.72,.78,.8,1); L.new(c.outputs['Result'],d.inputs['A']); L.new(f.outputs[0],d.inputs['Factor']); L.new(d.outputs['Result'],b.inputs['Base Color'])
     h=N.new('ShaderNodeMapRange'); h.inputs[3].default_value=.06; h.inputs[4].default_value=.8; L.new(f.outputs[0],h.inputs[0]); L.new(h.outputs[0],b.inputs['Roughness'])
