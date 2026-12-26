@@ -32,6 +32,11 @@ PETIR = [.2, 1.36, 3.45, 14.68, 27.58, 47.45, 51.0, 52.68, 63.5]     # selalu ja
 LEBAR = [(20.72, 22.72), (55.6, 57.9)]                             # bilah hitam sinema
 
 
+def bingkai(a):
+    """Bidikan berganti di awal frame; cahaya harus ikut berganti di frame yang sama."""
+    return (round(a * 30) - .5) / 30
+
+
 def _v(p):
     return 'vec3(%.3f,%.3f,%.3f)' % tuple(p)
 
@@ -39,11 +44,11 @@ def _v(p):
 def glsl():
     s = 'float gelap=0.,rad=1.; vec3 sas=vec3(0.),sum=vec3(0.,1.,0.),wrn=vec3(0.);\nvoid sorot(){\n gelap=0.;\n'
     for a, b, g, p, r, (x, z), w in SOROT:
-        s += ' if(sec>=%.3f&&sec<%.3f){gelap=%.3f;sas=%s;rad=%.2f;sum=%s;wrn=%s;return;}\n' % (a, b, g, _v(p), r, _v((p[0] + x, p[1] + 13.5, p[2] + z)), _v(w))
+        s += ' if(sec>=%.3f&&sec<%.3f){gelap=%.3f;sas=%s;rad=%.2f;sum=%s;wrn=%s;return;}\n' % (bingkai(a), bingkai(b), g, _v(p), r, _v((p[0] + x, p[1] + 13.5, p[2] + z)), _v(w))
     s += '}\nfloat petir(){float d,s=0.;\n'
     for a in PETIR:
         s += ' d=sec-%.3f; if(d>=0.&&d<.6)s+=exp(-d*9.);\n' % a
-    s += ' return s;}\nfloat bilah(){return max(0.,%s);}\n' % '+'.join('smoothstep(%.3f,%.3f,sec)*step(sec,%.3f)' % (a, a + .22, b) for a, b in LEBAR)
+    s += ' return s;}\nfloat bilah(){return max(0.,%s);}\n' % '+'.join('smoothstep(%.3f,%.3f,sec)*step(sec,%.3f)' % (a, a + .22, bingkai(b)) for a, b in LEBAR)
     s += 'vec3 suar(vec3 p,vec3 n,vec3 o,vec3 d,float L,out vec3 kabut){vec3 c=vec3(0.),q,l; float u,b,h; kabut=vec3(0.);\n'
     for a, m, b, p, w, k in SUAR:
         s += (' if(sec>%.3f&&sec<%.3f){u=%.3f*smoothstep(%.3f,%.3f,sec)*(1.-smoothstep(%.3f,%.3f,sec))*(.92+.08*sin(sec*31.)); q=%s; l=q-p;'

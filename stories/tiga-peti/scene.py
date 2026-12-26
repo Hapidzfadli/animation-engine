@@ -20,6 +20,7 @@ SUNS['pmalam'] = ((.3, .85, .44), 0., 0.)
 
 import istana as G  # noqa: E402
 from istana import SC, tempat  # noqa: E402
+from drama import bingkai  # noqa: E402
 from gerak import CAST, LENGTH, MULUT, DEPAN, RI, CI, animate  # noqa: E402
 
 HENTAK = [.18, 1.34, 8.12, 8.32, 8.56, 9.95, 10.76, 11.4, 17.12, 27.58, 56.6]
@@ -126,6 +127,6 @@ except ImportError:
 # bobot senja, malam, gudang; sisanya siang
 MOOD = ([(-1., 6.6, .01), (20.72, 28.45, .01), (53.35, 66., .01)], [(47.4, 53.35, .01)], [(28.45, 42.05, .01)])
 scene = Scene(length=LENGTH, shots=shots, world=G.world, animate=animate, cast=CAST, cues=cues, audio_start=0, music=0.,
-              mark='PZClip', ink=2.4, shader=G.shader(MOOD),
+              mark='PZClip', ink=2.4, shader=G.shader([[(bingkai(a), bingkai(b), .002) for a, b, _ in v] for v in MOOD]),
               accents=('peti,', 'buaya!', 'merem.', 'tiga', 'emas,', 'ayam.', 'satu.', 'senyum,', 'ayam!', 'ganti', 'dua.', 'ganti...', 'tetap?', 'ribut.', 'puluh,', 'salah.', 'seratus.',
                        'tahu', 'delapan', 'petimu,', 'sengaja', 'sepertiga.', 'pertiga.', 'surat.', 'seribu', 'doktor!', 'ganti.', 'yakin.', 'peluang.', 'janji.', 'kamu'))

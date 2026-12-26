@@ -107,7 +107,7 @@ def music():
     M.section_science(b, 36.9, 40.8, gain=.8)
     istana(b, 42.1, 47.3, 138, .9, geser=2)
     M.section_action(b, 47.45, 53.3, gain=.68)
-    M.section_action(b, 53.4, 55.5, gain=.6)
+    M.section_action(b, 53.4, 55.1, gain=.6)
     istana(b, 57.95, 60.9, 120, .7, terang=False)
     istana(b, 61., 63.4, 144, .85, geser=2)
     M.section_action(b, 63.5, 65., gain=.66)
